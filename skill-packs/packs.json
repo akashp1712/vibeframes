@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "note": "Third-party skill packs VibeFrames builds on. Packs are REFERENCED at a pinned commit and fetched on demand (scripts/skill-packs-sync.mjs), not copied into this repo. Licences were read from each repo's GitHub licence field on 2026-11-30.",
+  "packs": [
+    {
+      "id": "ffmpeg-skill",
+      "repo": "kajisho5/ffmpeg-skill",
+      "commit": "6337b6e05274b99398f1fc12e6775323bbd527cf",
+      "licence": "MIT",
+      "role": "post-production",
+      "use": "After Remotion renders an MP4: 9:16 reframe, captions burn-in, loudness to -14 LUFS, platform export checks for Shorts/Reels.",
+      "needs": ["ffmpeg >= 6.1", "python >= 3.10"],
+      "entry": "skills/ffmpeg-skill/SKILL.md"
+    },
+    {
+      "id": "motion-skills",
+      "repo": "iart-ai/motion-skills",
+      "commit": "e8ba1f4eb2bcca3d1639d7545b9cd2bcfe4a3c6f",
+      "licence": "MIT",
+      "role": "index",
+      "use": "Umbrella list of the 19 motion packs. Only the three packs below are used.",
+      "needs": [],
+      "entry": "README.md"
+    },
+    {
+      "id": "kinetic-typography-skills",
+      "repo": "iart-ai/kinetic-typography-skills",
+      "commit": "2b79c81230c6647a344844f9ed53b6fa07f3f1f9",
+      "licence": "MIT",
+      "role": "scene-craft",
+      "use": "Reference for word-synced kinetic text scenes (KineticTitle and caption blocks).",
+      "needs": [],
+      "entry": "README.md"
+    },
+    {
+      "id": "tiktok-video-skills",
+      "repo": "iart-ai/tiktok-video-skills",
+      "commit": "88e7152fc2710fa16852d013959cfd988a8adc8b",
+      "licence": "MIT",
+      "role": "format",
+      "use": "Reference for short-form hooks, pacing and safe areas on TikTok, Reels and Shorts.",
+      "needs": [],
+      "entry": "README.md"
+    },
+    {
+      "id": "explainer-video-skills",
+      "repo": "iart-ai/explainer-video-skills",
+      "commit": "3c13a1bc360c08503f24f9c9a99fda6d3d35de56",
+      "licence": "MIT",
+      "role": "format",
+      "use": "Reference for explainer structure (hook, steps, recap).",
+      "needs": [],
+      "entry": "README.md"
+    }
+  ],
+  "reference_only_not_adopted": [
+    { "repo": "AgriciDaniel/claude-shorts", "licence": "MIT", "why": "Remotion animated captions; read as an idea source, adopt nothing until compared with our blocks." },
+    { "repo": "zhuyansen/awesome-claude-video-skills", "licence": "NOASSERTION", "why": "Curated link list with no declared licence; links only, never copy content." }
+  ]
+}

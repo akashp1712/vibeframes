@@ -44,3 +44,6 @@ next-env.d.ts
 experiments/**/node_modules/
 experiments/**/dist/
 experiments/**/.next/
+
+# fetched third-party skill packs (scripts/skill-packs-sync.mjs)
+.skill-packs/
