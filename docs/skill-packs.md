@@ -35,3 +35,10 @@ Not adopted: AgriciDaniel/claude-shorts (MIT, idea source only), zhuyansen/aweso
 `export.py --preset shorts|reels|tiktok` (fit 1080x1920, bt709, aac) -> `loudness.py -I -14 --tp -1` -> `check.py --platform ...`.
 Needs `node scripts/skill-packs-sync.mjs ffmpeg-skill`, FFmpeg >= 6.1 and Python >= 3.10 on PATH. If the pack is missing or FFmpeg is too old, the runner returns the pack's own error instead of throwing.
 Verified on a real 12 s vertical render: all 12 platform checks ran, 11 PASS, 1 WARN (no subtitle track), -14.0 LUFS.
+
+## Slice 3: Director wiring
+- `set-delivery` Director tool: picks shorts/reels/tiktok, switches the frame to 1080x1920 (`composition.delivery`, optional, old compositions still parse).
+- `viral-shorts` Director skill: hook <= 8 words, 15-45 s, short text for the narrow frame, one idea per scene.
+- `/api/render` runs the post-production stage when `delivery` is set; if the pack or FFmpeg >= 6.1 is missing it returns the raw export with `postProduction: "skipped"` and the reason.
+- `.skill-packs/` is ignored by eslint.
+Not verified: the Director actually calling `set-delivery` from a live chat (needs a model key); the render route end to end inside Next. Verified: typecheck, lint, 18 tests; postprod ran for real in slice 2.

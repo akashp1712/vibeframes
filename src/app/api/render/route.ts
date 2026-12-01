@@ -56,5 +56,16 @@ export async function POST(req: Request) {
     inputProps,
   });
 
+  // Short-form targets: fit the frame, normalise loudness and run the platform check (ffmpeg-skill).
+  if (composition.delivery) {
+    const { runPostProduction } = await import("@/harness/postprod");
+    const post = await runPostProduction({ input: outputLocation, outDir: outDir, platform: composition.delivery.platform });
+    if (post.ok && post.finalPath) {
+      return Response.json({ url: `/exports/${path.basename(post.finalPath)}`, postProduction: "ok" });
+    }
+    // Keep the raw export usable and say why post-production did not run.
+    return Response.json({ url: `/exports/${file}`, postProduction: "skipped", note: post.note });
+  }
+
   return Response.json({ url: `/exports/${file}` });
 }
