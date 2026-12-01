@@ -1,5 +1,6 @@
 "use client";
 
+import { screenRegistration } from "@/app/studio/[projectId]/actions";
 import { Player } from "@remotion/player";
 import { VibeVideo } from "@/remotion/VibeVideo";
 import type { Composition } from "@/harness/composition/schema";
@@ -22,7 +23,7 @@ export function Stage({
 
   return (
     <div className="studio-stage-inner">
-      <div className="studio-screen">
+      <div className="studio-screen" style={{ aspectRatio: composition.width / composition.height }}>
         {hasVideo ? (
           <>
             <Player
@@ -40,7 +41,7 @@ export function Stage({
               doubleClickToFullscreen
               spaceKeyToPlayOrPause
               allowFullscreen
-              showVolumeControls={false}
+              showVolumeControls
               hideControlsWhenPointerDoesntMove
               renderLoading={() => (
                 <div className="studio-screen-empty">
@@ -54,7 +55,7 @@ export function Stage({
         ) : (
           <div className="studio-screen-empty">
             <div className="studio-reel"><span /><span /><span /><span /><span /></div>
-            {busy ? "directing your video" : "your video will play here"}
+            {busy ? "directing your video" : <form action={screenRegistration}><button className="studio-send">Screen the optical study →</button></form>}
           </div>
         )}
       </div>

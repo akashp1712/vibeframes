@@ -40,3 +40,10 @@ export function totalFrames(composition: Composition): number {
 export function setDelivery(composition: Composition, delivery: Delivery): Composition {
   return { ...composition, width: 1080, height: 1920, delivery };
 }
+
+/** Merge an art-direction note into one stable shot, preserving timing and audio. */
+export function reviseClip(composition: Composition, id: string, props: Clip["props"]): Composition {
+  if (!composition.clips.some(clip => clip.id === id)) throw new Error("Unknown clip ID");
+  return { ...composition, clips: composition.clips.map(clip =>
+    clip.id === id ? { ...clip, props: { ...clip.props, ...props } } : clip) };
+}

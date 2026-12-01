@@ -12,9 +12,7 @@ export function createClearCompositionTool() {
   return createTool({
     id: "clear-composition",
     description:
-      "Remove all clips and start the video over. Call this FIRST whenever the " +
-      "user asks to change, redo, replace, or restructure the video — then rebuild " +
-      "with add-clip. Don't call it for a purely additive request.",
+      "Start over only when the user requests a whole new film. Use revise-clip for individual shot edits.",
     inputSchema: z.object({}),
     execute: async (_args, context) => {
       const projectId = context?.requestContext?.get("projectId") as string | undefined;

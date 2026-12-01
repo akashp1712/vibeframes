@@ -7,7 +7,9 @@ description: Use when the video is for YouTube Shorts, Instagram Reels or TikTok
 
 Call `set-delivery` first. The frame becomes vertical. Then build scenes with `add-clip`.
 
-## Rules
+For an optical experiment, use OpticalStudy throughout. Show the interference on frame zero, switch geometry or ink for the explanation, then return to the opening registration. Use short headings and one observation per shot.
+
+## Rules for other shorts
 - **Hook in the first scene (frame 0), 8 words or fewer.** Name the audience or the problem. Use KineticTitle.
 - **Total length 15-45 s** (450-1350 frames at 30 fps). Scenes 60-100 frames; no scene over 120.
 - **Keep text short for the narrow frame.** KineticTitle: at most 3 words. BulletReveal: 2-3 bullets, 4 words each. FlowDiagram: 3 nodes max. All 14 blocks have a vertical layout at 1080x1920 (`scripts/vertical-stills.mjs` renders a still of each). Keep a clear band at the bottom (about 10%) for captions.

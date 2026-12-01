@@ -12,6 +12,12 @@ export interface Template {
 
 export const TEMPLATES: Template[] = [
   {
+    id: "optical-study",
+    label: "Optical study",
+    blurb: "Make a moving print experiment",
+    prompt: "Make a 16-second vertical short on moiré using OpticalStudy. Open with 'Who drew the waves?', show two line screens rotating, then dots, then return to rings. Give each shot one plain-language observation.",
+  },
+  {
     id: "product-launch",
     label: "Product launch",
     blurb: "Bold title → benefits → CTA",

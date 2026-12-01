@@ -18,8 +18,9 @@ const raw = path.resolve(outDir, `${stem}.mp4`);
 
 const serveUrl = await bundle({ entryPoint: path.resolve("src/remotion/index.ts") });
 const inputProps = { composition, palette: PALETTES.find((p) => p.id === process.env.PALETTE) ?? DEFAULT_PALETTE };
-const comp = await selectComposition({ serveUrl, id: "VibeFrames", inputProps });
-await renderMedia({ composition: comp, serveUrl, codec: "h264", outputLocation: raw, inputProps, scale: Number(process.env.SCALE ?? 1) });
+const browserExecutable = process.env.CHROME_PATH;
+const comp = await selectComposition({ browserExecutable, serveUrl, id: "VibeFrames", inputProps });
+await renderMedia({ browserExecutable, composition: comp, serveUrl, codec: "h264", outputLocation: raw, inputProps, scale: Number(process.env.SCALE ?? 1) });
 console.log("rendered", raw);
 
 if (composition.delivery) {

@@ -16,6 +16,23 @@
 
 ---
 
+## Direct a film from chat
+
+Open this repository in Claude Code, Codex or Grok Build and ask:
+
+> Use direct-film. Make a 16-second optical experiment. Open with “Who drew the waves?”, let the viewer see the cause, and return to the opening image. Render it with sound.
+
+The original [Registration cut](examples/registration.json) includes four editable shots and an original score. With dependencies installed and Node 22.18+:
+
+```sh
+node scripts/render-composition.mjs examples/registration.json out/
+node scripts/vibe.mjs studio examples/registration.json
+```
+
+Open the printed project path on your local dev server for playback and export. Each imported take gets its own project. In the web Director, save a brand direction and up to three reference images. The Director receives them again on follow-up edits. Ask to change a single shot by description. Expert mode reveals the timeline and tool activity.
+
+Set `VIBEFRAMES_WEB_SEARCH=1` with a search-capable OpenAI or Anthropic model and its provider key to enable provider-hosted web search in the Mastra Director. Local coding-agent chats use their host's own search and image capabilities. [Research and design decisions](docs/directing-research.md)
+
 ## 🎥 VibeFrames as a viral content engine
 
 VibeFrames now makes vertical Shorts/Reels/TikTok videos end to end: a Director (the web app, or your own Claude Code / Codex CLI) writes a typed composition, Remotion renders it, an optional free voice-over with burned-in captions is added, and an ffmpeg post-production step fits the frame, sets loudness to -14 LUFS and checks the platform rules.
