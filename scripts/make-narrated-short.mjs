@@ -35,7 +35,15 @@ const inputs = narr.lines.flatMap((l) => ["-i", l.wav]);
 const delays = plan.starts.map((st, i) => `[${i}:a]adelay=${Math.round((st / FPS) * 1000)}:all=1[a${i}]`).join(";");
 const mixIn = plan.starts.map((_, i) => `[a${i}]`).join("");
 const audioRel = `narration/${spec.name}.wav`;
-execFileSync("ffmpeg", ["-v", "error", "-y", ...inputs, "-filter_complex", `${delays};${mixIn}amix=inputs=${plan.starts.length}:normalize=0[a]`, "-map", "[a]", "-ar", "48000", path.join("public", audioRel)]);
+const voiceWav = path.join(work, "voice-mix.wav");
+execFileSync("ffmpeg", ["-v", "error", "-y", ...inputs, "-filter_complex", `${delays};${mixIn}amix=inputs=${plan.starts.length}:normalize=0[a]`, "-map", "[a]", "-ar", "48000", voiceWav]);
+// StackTale bed (pad + scene pops) from content-studio, on for the kokoro engine or BED=1; BED=0 turns it off. Then loudnorm to -14 LUFS.
+const engine = process.env.NARRATION_ENGINE ?? spec.engine ?? "edge";
+if ((process.env.BED ?? (engine === "kokoro" ? "1" : "0")) === "1") {
+  const bedWav = path.join(work, "bed.wav");
+  execFileSync(process.env.PYTHON ?? "python3", ["scripts/studio_bed.py", "--total", String(plan.totalFrames / FPS), "--starts", plan.starts.map((f) => f / FPS).join(","), "--out", bedWav], { env: process.env, stdio: "inherit" });
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", voiceWav, "-i", bedWav, "-filter_complex", "[0:a][1:a]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=7[a]", "-map", "[a]", "-ar", "48000", path.join("public", audioRel)]);
+} else execFileSync("ffmpeg", ["-v", "error", "-y", "-i", voiceWav, "-c", "copy", path.join("public", audioRel)]);
 
 // 4. composition
 const composition = {

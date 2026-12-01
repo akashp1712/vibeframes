@@ -65,3 +65,10 @@ Adapter, not a port. `scripts/studio_narrate.py` imports content-studio's own `r
   Slow machine: `FRAME_RANGE=0-89` (then `REUSE_VOICE=1` for later ranges) renders parts; join with ffmpeg concat.
 Verified: real edge-tts voice, 3 scenes, 9.5 s, rendered with the fixed vertical layouts (half scale, in 3 chunks), post-production 11/12 PASS, 1 WARN (no subtitle track; captions are burned in), -14.3 LUFS. Looked at 3 frames.
 Not verified / caveats: Kokoro (StackTale's brand voice) is not wired, only edge voices. content-studio's own docs say edge-tts is "testing only: terms do not clearly allow commercial use", so do not use it for monetised channels without his call. Captions sit close to the last title word / bottom flow node on some frames (overlap seen in the sample). No background music. Audio is mono TTS upmixed.
+
+### Slice 6b: Kokoro (StackTale voice), bed, caption position
+- `NARRATION_ENGINE=kokoro` (or `"engine": "kokoro"` in the script) runs content-studio's `vendor/stacktale/kokoro_say.py` unchanged; voice settings are read from `brand/stacktale/brand.yaml` (bm_fable:70 + bm_george:30, 0.96, en-gb). Needs `STUDIO_KOKORO_DIR` (kokoro-v1.0.onnx + voices-v1.0.bin from the kokoro-onnx releases) and a python with `kokoro-onnx faster-whisper soundfile numpy pyyaml` as `PYTHON`.
+- `scripts/studio_bed.py` calls content-studio's `studiokit.stacktale_audio.bed` (quiet A-minor pad + soft scene pops). On by default with Kokoro, `BED=1/0` overrides. Mix is loudnormed to -14 LUFS.
+- Captions on vertical sit 10% from the bottom (was 24%) so they clear the title and flow nodes.
+- Licences (checked at source, 1 Dec 2026): kokoro-onnx repo MIT (GitHub API); Kokoro-82M weights Apache-2.0 (Hugging Face model card). Both allow commercial use. edge-tts remains "testing only".
+- Verified: full 3-scene sample with Kokoro + bed, half-scale chunked render, post-production 11/12 PASS (WARN: no subtitle track), -14.0 LUFS.
