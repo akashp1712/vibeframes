@@ -42,3 +42,9 @@ Verified on a real 12 s vertical render: all 12 platform checks ran, 11 PASS, 1 
 - `/api/render` runs the post-production stage when `delivery` is set; if the pack or FFmpeg >= 6.1 is missing it returns the raw export with `postProduction: "skipped"` and the reason.
 - `.skill-packs/` is ignored by eslint.
 Not verified: the Director actually calling `set-delivery` from a live chat (needs a model key); the render route end to end inside Next. Verified: typecheck, lint, 18 tests; postprod ran for real in slice 2.
+
+## Slice 4: end-to-end sample
+`examples/queue-llm-jobs.short.json` (4 scenes, vertical, delivery shorts) and `scripts/render-composition.mjs`:
+`tsx scripts/render-composition.mjs examples/queue-llm-jobs.short.json out/` renders with Remotion, then post-produces with ffmpeg-skill.
+Ran on a 1-core sandbox at scale 0.5 in chunks, then post-production for real (11/12 checks PASS, loudness -14 LUFS). The script itself (one-shot render) was not run end to end there; Remotion crashed once on a full-length single render on that machine, so run it on your Mac.
+Sample audio was a placeholder sine bed, so the loudness result only proves the pipeline. Visual finding: text and diagram blocks clip at 1080x1920 (see slice 2 notes).

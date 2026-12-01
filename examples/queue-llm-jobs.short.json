@@ -1,0 +1,61 @@
+{
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "clips": [
+    {
+      "id": "a",
+      "block": "KineticTitle",
+      "from": 0,
+      "durationInFrames": 90,
+      "props": {
+        "eyebrow": "STACKTALE",
+        "words": [
+          "Queue",
+          "your",
+          "LLM",
+          "jobs"
+        ]
+      }
+    },
+    {
+      "id": "b",
+      "block": "StatReveal",
+      "from": 90,
+      "durationInFrames": 80,
+      "props": {
+        "value": 3,
+        "suffix": "x",
+        "label": "fewer timeouts"
+      }
+    },
+    {
+      "id": "c",
+      "block": "FlowDiagram",
+      "from": 170,
+      "durationInFrames": 110,
+      "props": {
+        "heading": "The flow",
+        "nodes": [
+          "Request",
+          "Queue",
+          "Worker",
+          "Result"
+        ]
+      }
+    },
+    {
+      "id": "d",
+      "block": "LogoOutro",
+      "from": 280,
+      "durationInFrames": 80,
+      "props": {
+        "title": "StackTale",
+        "tagline": "Follow for more"
+      }
+    }
+  ],
+  "delivery": {
+    "platform": "shorts"
+  }
+}
