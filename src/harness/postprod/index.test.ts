@@ -35,7 +35,7 @@ describe("post-production plan", () => {
   it("returns the final path when all steps pass", async () => {
     const r = await runPostProduction(base, async () => ({ stdout: "{}", stderr: "" }), () => true);
     expect(r.ok).toBe(true);
-    expect(r.finalPath).toBe("out/final-shorts.mp4");
+    expect(r.finalPath).toBe("out/in-shorts.mp4");
   });
   it("surfaces the pack's own error message", () => {
     expect(packError('{"status":"failed","error":{"message":"FFmpeg 4.4 is not supported\\nmore"}}')).toBe("FFmpeg 4.4 is not supported");

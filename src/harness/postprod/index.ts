@@ -5,7 +5,7 @@
  */
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { basename, extname, join } from "node:path";
 import { promisify } from "node:util";
 
 export const PLATFORMS = {
@@ -38,8 +38,10 @@ export function scriptsDir(packDir = ".skill-packs/ffmpeg-skill"): string {
 export function planPostProduction(o: PostProdOptions): Step[] {
   const p = PLATFORMS[o.platform];
   const sd = scriptsDir(o.packDir);
-  const fitted = join(o.outDir, `fitted-${o.platform}.mp4`);
-  const final = join(o.outDir, `final-${o.platform}.mp4`);
+  // Name outputs after the input so two projects exporting to one folder never collide.
+  const stem = basename(o.input, extname(o.input));
+  const fitted = join(o.outDir, `${stem}-fitted-${o.platform}.mp4`);
+  const final = join(o.outDir, `${stem}-${o.platform}.mp4`);
   return [
     { id: "export", output: fitted, args: [join(sd, "export.py"), o.input, "--preset", p.preset, "-o", fitted, "--overwrite", "--json-brief"] },
     {
