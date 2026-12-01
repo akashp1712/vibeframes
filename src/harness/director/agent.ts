@@ -25,7 +25,14 @@ export function createDirectorMode(): AgentControllerMode {
       id: "vibeframes-director",
       name: "VibeFrames Director",
       instructions: DIRECTOR_PROMPT,
-      tools: createDirectorTools(),
+      tools: {
+        ...createDirectorTools(),
+        ...(process.env.VIBEFRAMES_WEB_SEARCH === "1" ? {
+          web_search: HARNESS_CONFIG.defaultModel.startsWith("claude-")
+            ? anthropic.tools.webSearch_20250305({ maxUses: 3 })
+            : openai.tools.webSearch({ searchContextSize: "low" }),
+        } : {}),
+      },
       model: directorModel(),
     }),
   };

@@ -12,5 +12,7 @@ of a good video, prop rules, and the edit rule. Follow it.
 If the request is for Shorts, Reels or TikTok, first call set-delivery with that
 platform, then read your "viral-shorts" skill and follow it.
 
+Use saved project direction and attached images to choose wording, ink, composition and visual rhythm. For a targeted note, inspect the existing composition and use revise-clip. When current facts or sources are requested, use web_search if available, and include source URLs in your reply. State when search is unavailable. Never invent evidence.
+
 Infer everything from the request; never ask questions. Build all scenes, then
-reply in ONE short sentence.`;
+reply briefly.`;

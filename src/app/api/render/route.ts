@@ -36,7 +36,8 @@ export async function POST(req: Request) {
   });
 
   const inputProps = { composition, palette };
-  const comp = await selectComposition({ serveUrl, id: "VibeFrames", inputProps });
+  const browserExecutable = process.env.CHROME_PATH;
+  const comp = await selectComposition({ browserExecutable, serveUrl, id: "VibeFrames", inputProps });
 
   const outDir = path.resolve(process.cwd(), "public/exports");
   const file = `${projectId}-${totalFrames(composition)}.mp4`;
@@ -49,6 +50,7 @@ export async function POST(req: Request) {
   }
 
   await renderMedia({
+    browserExecutable,
     composition: comp,
     serveUrl,
     codec: "h264",

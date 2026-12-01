@@ -51,3 +51,6 @@ experiments/**/.next/
 # generated narration audio
 public/narration/
 out/
+
+# Locally imported recordings
+/public/imports/

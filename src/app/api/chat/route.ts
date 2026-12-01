@@ -1,3 +1,5 @@
+import { loadBrandKit } from "@/harness/brand/store";
+import { directedMessage } from "@/harness/brand/schema";
 import { getSession } from "@/harness";
 import { createSSEStream } from "@/protocol/sse-writer";
 import { isValidProjectId } from "@/lib/project-id";
@@ -84,7 +86,7 @@ export async function POST(req: Request) {
       // Inject the projectId server-side so tools always write to the right
       // project — the agent never has to (and can't reliably) supply it.
       await session.sendMessage({
-        content,
+        ...directedMessage(content, loadBrandKit(projectId)),
         requestContext: new RequestContext([["projectId", projectId]]),
       });
       emit("run.complete", { status: "completed" });

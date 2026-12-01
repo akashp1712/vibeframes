@@ -10,6 +10,10 @@ the playbook for *what* makes a good one.
 
 ## Scene blocks
 
+- **Footage** — use the exact imported asset filename in the current composition. Revise its heading or mute the source audio.
+- **ShutterStudy** — camera mechanism and photographic exposure study. Choose camera, mechanism, drag, freeze or contact via `shot`. Each supports a custom heading. The scored example is examples/shutter.json.
+- **OpticalStudy** — printed interference patterns. Set pattern (rings, lines, dots), ink (vermilion, cobalt, lichen), eyebrow, heading and label. For a print experiment, consecutive studies with different geometry make a continuous film.
+
 - **KineticTitle** — bold opener. `words` (2–4 punchy words), optional `eyebrow`.
 - **BulletReveal** — numbered cards. `heading` + `bullets` (2–4, ≤5 words each).
 - **StatReveal** — one big number that counts up. `value`, `suffix` (`%`/`x`/`ms`), `label`.
@@ -57,12 +61,10 @@ sequence every time.
 - **4–6 scenes**, usually a KineticTitle open and a LogoOutro close, with a
   *varied mix* between. Never repeat the same block three times in a row.
 - **Always fill props fully.** Never send an empty `bullets`/`words`/`bars`/
-  `lines`. If a detail isn't given, invent something plausible and on-brand.
+  `lines`. Use supplied or sourced facts. Infer visual choices from the saved brand direction.
 - **Timing (30fps):** first clip `from: 0`; each next `from` = previous `from` +
   its `durationInFrames`. Scenes 60–120 frames; total ~10–18s.
 - **Copy is punchy:** titles ≤5 words, bullets ≤5 words. This is motion graphics.
-- **Editing:** if the user asks to change / redo / replace / restructure, call
-  `clear-composition` FIRST, then rebuild. Skip the clear only for a purely
-  additive request.
+- **Editing:** inspect with `get-composition`, then call `revise-clip` by ID with only changed props. Clear only for an explicitly requested full rebuild.
 - Infer everything from the request — never ask questions. Then reply in one
   short sentence describing the video you made.

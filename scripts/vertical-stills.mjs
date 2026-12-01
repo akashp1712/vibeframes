@@ -8,6 +8,9 @@ import { renderStill, selectComposition } from "@remotion/renderer";
 import { DEFAULT_PALETTE } from "../src/remotion/palettes.ts";
 
 const SAMPLES = {
+  ...(process.env.FOOTAGE_SAMPLE ? { Footage: { asset: process.env.FOOTAGE_SAMPLE, heading: "Imported recording" } } : {}),
+  ShutterStudy: { shot: "camera", heading: "Shutter." },
+  OpticalStudy: { heading: "The third pattern.", pattern: "rings", ink: "vermilion" },
   KineticTitle: { eyebrow: "STACKTALE", words: ["Queue", "your", "LLM", "jobs"] },
   BulletReveal: { heading: "Why queue jobs", bullets: ["Retries stay cheap", "Timeouts stop hurting", "Cost stays visible"] },
   StatReveal: { value: 3, suffix: "x", label: "fewer timeouts" },
@@ -25,6 +28,7 @@ const SAMPLES = {
 };
 const [, , outDir = "out/stills", ...only] = process.argv;
 mkdirSync(outDir, { recursive: true });
+if (only.includes("Footage") && !process.env.FOOTAGE_SAMPLE) throw new Error("Set FOOTAGE_SAMPLE to an imported MP4 filename.");
 const names = only.length ? only : Object.keys(SAMPLES);
 const D = 90;
 const clips = names.map((block, i) => ({ id: `c${i}`, block, from: i * D, durationInFrames: D, props: SAMPLES[block] }));

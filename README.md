@@ -16,6 +16,52 @@
 
 ---
 
+## Direct with your local subscription
+
+Use Node 22.18+, pnpm, and an installed Claude Code or Codex CLI. Sign in inside the official CLI with a plan that includes it. Check the active account in Claude Code with `/status` or in Codex with `codex login status`. The local launch command inherits your CLI configuration, including any API-key settings. Model inference runs through that provider. Your cut, preview and export live on your machine.
+
+```sh
+pnpm install
+pnpm direct claude
+# Or choose Codex
+pnpm direct codex
+```
+
+The first session starts from a private copy of *Shutter*. Try “Change the first shot to After dark. Keep the soundtrack. Screen the revised cut.” Run `pnpm dev` in a second terminal for local previews.
+
+To continue an existing project, choose **Local session** in Studio, enter an edit note, and save the director file into your checkout. Run the command shown there. The file includes the cut, saved brand direction and reference images. Source footage and custom audio stay in `public/` in that checkout. Each launch writes a fresh working directory under `out/`. On a shared machine the director file contains your project references.
+
+[Claude Code sign-in](https://code.claude.com/docs/en/quickstart) · [Codex authentication](https://developers.openai.com/codex/auth/)
+
+## Bring your own footage
+
+With FFmpeg and ffprobe installed, import seconds 2 through 8 of a local recording into a new take. Omit the times to use the whole recording.
+
+```sh
+node scripts/import-footage.mjs recording.mov out/my-cut.json 2 8
+node scripts/vibe.mjs studio out/my-cut.json
+node scripts/render-composition.mjs out/my-cut.json out/
+```
+
+The importer keeps the source audio, prepares a local 30 fps MP4 in `public/imports/`, and writes a new composition. Files in that folder are served by your local studio. A footage shot accepts a heading and a mute setting. Keep its media with the project when moving a cut to another machine.
+
+## Direct a film from chat
+
+Open this repository in Claude Code, Codex or Grok Build and ask:
+
+> Use direct-film. Screen Shutter, the narrated exposure short. Keep the click and the local voice. Change the last shot’s headline to “One rainy night.” Render a new take.
+
+[Shutter](examples/shutter.json) has five editable shots, an original score, and local Kokoro narration. Open a fresh studio and select **Screen Shutter** to play it. [Production notes and voice cues](examples/shutter/README.md). With dependencies installed and Node 22.18+:
+
+```sh
+node scripts/render-composition.mjs examples/shutter.json out/
+node scripts/vibe.mjs studio examples/shutter.json
+```
+
+Open the printed project path on your local dev server for playback and export. Each imported take gets its own project. In the web Director, save a brand direction and up to three reference images. The Director receives them again on follow-up edits. Ask to change a single shot by description. Expert mode reveals the timeline and tool activity.
+
+Set `VIBEFRAMES_WEB_SEARCH=1` with a search-capable OpenAI or Anthropic model and its provider key to enable provider-hosted web search in the Mastra Director. Local coding-agent chats use their host's own search and image capabilities. [Research and design decisions](docs/directing-research.md)
+
 ## 🎥 VibeFrames as a viral content engine
 
 VibeFrames now makes vertical Shorts/Reels/TikTok videos end to end: a Director (the web app, or your own Claude Code / Codex CLI) writes a typed composition, Remotion renders it, an optional free voice-over with burned-in captions is added, and an ffmpeg post-production step fits the frame, sets loudness to -14 LUFS and checks the platform rules.

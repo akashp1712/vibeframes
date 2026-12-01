@@ -193,3 +193,30 @@ html {
     @apply font-sans;
   }
 }
+
+.vf-workbench { width:min(calc(100% - 2.5rem),68rem); display:grid; grid-template-columns:1fr 1fr; gap:clamp(2rem,8vw,7rem); margin:0 auto 6rem; padding:clamp(1.4rem,4vw,3.6rem); color:#eee9dc; background:#252722; border-radius:12px; align-items:center; scroll-margin-top:5rem; }
+.vf-workbench h2 { font-family:Georgia,serif; font-size:clamp(2.65rem,5vw,4.75rem);letter-spacing:-.065em;line-height:.98; }
+.vf-workbench h2 em { color:#d5d7ae; }
+.vf-workbench p { margin:1rem 0; line-height:1.55; font-size:.96rem; }
+.vf-workbench a,.vf-download { font-size:.9rem;text-decoration:underline;text-underline-offset:4px; }
+.vf-local { display:grid; gap:.75rem; align-content:start; min-width:0; }
+.vf-local p { margin:0; }
+.vf-local small { opacity:.78; }
+.vf-agent-tabs,.vf-mode { display:flex; gap:.3rem; }
+.vf-agent-tabs button,.vf-mode button { padding:.4rem .85rem;border:1px solid currentColor;border-radius:30px;font-size:.85rem;cursor:pointer; }
+.vf-agent-tabs button[aria-pressed=true],.vf-mode button[aria-pressed=true] { background:#e5e6cf;color:#24271f;border-color:#bfc1aa; }
+.vf-command { background:#151713;color:#f2efe2; padding:.85rem; display:flex;align-items:center;gap:.7rem;border-radius:6px; }
+.vf-command code { flex:1;overflow-wrap:anywhere;font-size:.87rem; }
+.vf-command svg {flex-shrink:0;}
+.vf-command button,.vf-download {cursor:pointer;}
+.vf-download {display:flex;align-items:center;gap:.5rem;}
+.vf-handoff {padding:12px 18px 20px;overflow:auto;flex-shrink:1;font-size:13px;}
+.vf-handoff label {display:grid;gap:5px;}
+.vf-handoff textarea {border:1px solid #cbc8bd;padding:.5rem;border-radius:5px;margin-bottom:10px;}
+.vf-mode {padding:10px 18px 0;}
+@media(max-width:700px){.vf-workbench{grid-template-columns:1fr;gap:2rem;margin-bottom:3rem;}}
+.vf-chapters { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:.55rem;}
+.vf-chapters button {display:flex;align-items:center;justify-content:space-between;gap:.3rem;padding:.55rem .1rem;border-top:2px solid #b9b6ab;font-size:.78rem;text-align:left;cursor:pointer;}
+.vf-chapters button:hover,.vf-chapters button:focus-visible {border-color:#a74527;color:#85381e;}
+.vf-chapters time {font-family:monospace;color:#68685e;}
+@media(max-width:650px){.vf-chapters button{display:grid;align-content:start;font-size:.7rem}.vf-chapters time{grid-row:1}}

@@ -1,10 +1,16 @@
 #!/usr/bin/env node
 // Local helper for Claude Code / Codex CLI (no API key, no web app): list blocks, validate a composition.
 // Usage: tsx scripts/vibe.mjs blocks | tsx scripts/vibe.mjs validate examples/queue-llm-jobs.short.json
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { randomUUID } from "node:crypto";
+import { BrandKitSchema } from "../src/harness/brand/schema.ts";
 import { ClipSchema, CompositionSchema } from "../src/harness/composition/schema.ts";
 
 const SAMPLE_PROPS = {
+  Footage: '{ asset: imported filename, heading?, muted? }',
+  ShutterStudy: '{ shot: camera|mechanism|drag|freeze|contact, heading }',
+  OpticalStudy: '{ heading, label, eyebrow, pattern: rings|lines|dots, ink: vermilion|cobalt|lichen }',
   KineticTitle: '{ eyebrow, words: string[] }',
   BulletReveal: '{ heading, bullets: string[] }',
   StatReveal: '{ value: number, suffix, label }',
@@ -20,12 +26,26 @@ const SAMPLE_PROPS = {
   WipeReveal: '{ heading, label }',
   ProgressTrack: '{ heading, value: 0-100, label }',
 };
-const [, , cmd, file] = process.argv;
+const [, , cmd, file, brandFile] = process.argv;
 if (cmd === "blocks") {
   for (const b of ClipSchema.shape.block.options) console.log(`${b.padEnd(14)} props ${SAMPLE_PROPS[b] ?? "{}"}`);
-} else if (cmd === "validate" && file) {
+} else if ((cmd === "validate" || cmd === "studio") && file) {
   const r = CompositionSchema.safeParse(JSON.parse(readFileSync(file, "utf8")));
   if (!r.success) { console.error("INVALID:\n" + r.error.issues.map((i) => `  ${i.path.join(".")}: ${i.message}`).join("\n")); process.exit(1); }
   const c = r.data; const end = Math.max(...c.clips.map((k) => k.from + k.durationInFrames));
+  if (!c.clips.length || c.width <= 0 || c.height <= 0 || c.fps <= 0) throw new Error("A cut needs at least one shot, positive dimensions and positive fps.");
+  if (cmd === "studio") {
+    // A fresh project for each take keeps both versions available for review.
+    const id = randomUUID().replaceAll("-", "");
+    const dir = process.env.VIBEFRAMES_DATA_DIR?.trim() || ".data/compositions";
+    mkdirSync(dir, { recursive: true });
+    if (brandFile) {
+      const kit = BrandKitSchema.parse(JSON.parse(readFileSync(brandFile, "utf8")));
+      mkdirSync(join(dir, "brand"), {recursive:true});
+      writeFileSync(join(dir, "brand", id + ".json"), JSON.stringify(kit), {flag:"wx", mode:0o600});
+    }
+    writeFileSync(join(dir, id + ".json"), JSON.stringify(c), { flag: "wx" });
+    console.log("Open /studio/" + id + " on your local VibeFrames server.");
+  }
   console.log(`OK: ${c.clips.length} clips, ${c.width}x${c.height}@${c.fps}, ${(end / c.fps).toFixed(1)} s`);
-} else { console.error("usage: vibe.mjs blocks | vibe.mjs validate <composition.json>"); process.exit(2); }
+} else { console.error("usage: vibe.mjs blocks | vibe.mjs validate|studio <composition.json>"); process.exit(2); }

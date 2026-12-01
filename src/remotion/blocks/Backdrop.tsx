@@ -93,10 +93,10 @@ export const Backdrop: React.FC<{ hue?: number }> = ({ hue = 24 }) => {
         {particles.map((p) => (
           <circle
             key={p.key}
-            cx={p.x}
-            cy={p.y}
+            cx={p.x.toFixed(4)}
+            cy={p.y.toFixed(4)}
             r={p.size}
-            fill={`hsla(${hue}, 60%, 75%, ${p.twinkle})`}
+            fill={`hsla(${hue}, 60%, 75%, ${p.twinkle.toFixed(4)})`}
           />
         ))}
       </svg>

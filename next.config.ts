@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: [
     "@remotion/bundler",
     "@remotion/renderer",
+    "@mastra/libsql",
     "esbuild",
   ],
 

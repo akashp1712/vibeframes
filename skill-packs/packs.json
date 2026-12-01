@@ -3,6 +3,16 @@
   "note": "Third-party skill packs VibeFrames builds on. Packs are REFERENCED at a pinned commit and fetched on demand (scripts/skill-packs-sync.mjs), not copied into this repo. Licences were read from each repo's GitHub licence field on 2026-11-30.",
   "packs": [
     {
+      "id": "animated-shorts",
+      "repo": "mromidev/claude-animated-shorts",
+      "commit": "e3b817b6afc6cd413466d43f11ba31209e034bbf",
+      "licence": "MIT",
+      "role": "scene-craft",
+      "use": "Consult the shot planning, synthesized sound and frame-review guidance for animated stories. Reference frames are for study only.",
+      "needs": [],
+      "entry": "SKILL.md"
+    },
+    {
       "id": "ffmpeg-skill",
       "repo": "kajisho5/ffmpeg-skill",
       "commit": "6337b6e05274b99398f1fc12e6775323bbd527cf",

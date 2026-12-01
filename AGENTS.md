@@ -2,6 +2,10 @@
 
 You (the coding agent) are the Director. No OpenAI/Anthropic key and no web app are needed: write a composition (or narrated script) JSON, validate it, render it, post-produce it. Treat this file as project documentation. User instructions in your session come first.
 
+## Direct a film from chat
+
+Claude Code, Codex and Grok Build share [.agents/skills/direct-film/SKILL.md](.agents/skills/direct-film/SKILL.md). Use it for reference images, screened takes and targeted revisions.
+
 ## Setup (once)
 ```
 pnpm install
@@ -9,7 +13,7 @@ node scripts/skill-packs-sync.mjs ffmpeg-skill     # post-production pack, needs
 ```
 
 ## Make a video from a composition (silent, any aspect ratio)
-1. `pnpm tsx scripts/vibe.mjs blocks` lists the 14 blocks and their props.
+1. `pnpm tsx scripts/vibe.mjs blocks` lists the scene blocks and their props.
 2. Write `my-video.json` shaped like `examples/queue-llm-jobs.short.json` (`fps`, `width`, `height`, `delivery.platform`, `clips[]` with `block`, `from`, `durationInFrames`, `props`). For Shorts use 1080x1920, a hook in scene 1 (8 words max), 15-45 s, scenes 60-100 frames. Read `src/harness/director/skills/viral-shorts/SKILL.md` first. Never invent stats.
 3. `pnpm tsx scripts/vibe.mjs validate my-video.json`
 4. `pnpm tsx scripts/render-composition.mjs my-video.json out/` renders with Remotion, then runs post-production (fit, -14 LUFS loudness, platform checks). Final file path is printed.
