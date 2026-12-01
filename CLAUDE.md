@@ -4,6 +4,8 @@
 
 ---
 
+> **Local use with Claude Code or Codex (no API key):** see [`AGENTS.md`](AGENTS.md) for the compose, validate, render and post-produce workflow, and `.claude/commands/` for slash commands (`/make-short`, `/narrate`, `/check-blocks`).
+
 ## Project context
 
 VibeFrames is a chat-first AI video studio built on Mastra Harness + HyperFrames. Read `README.md` for the full picture. See `DEVELOPMENT.md` for local setup.

@@ -1,0 +1,1 @@
+Render a still of every block at 1080x1920 with `pnpm tsx scripts/vertical-stills.mjs out/stills`, look at each image, and list any block with overflow, clipping or overlap with the bottom caption band.

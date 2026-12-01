@@ -16,6 +16,54 @@
 
 ---
 
+## 🎥 VibeFrames as a viral content engine
+
+VibeFrames now makes vertical Shorts/Reels/TikTok videos end to end: a Director (the web app, or your own Claude Code / Codex CLI) writes a typed composition, Remotion renders it, an optional free voice-over with burned-in captions is added, and an ffmpeg post-production step fits the frame, sets loudness to -14 LUFS and checks the platform rules.
+
+![All 14 blocks at 1080x1920](docs/screenshots/all-blocks-vertical.png)
+
+*All 14 scene blocks rendered at 1080x1920 (real stills from `scripts/vertical-stills.mjs`).*
+
+![Narrated Short frames](docs/screenshots/narrated-short-frames.png)
+
+*Five frames of the narrated sample: kinetic title, flow diagram, stat, with captions in the bottom band.*
+
+### Install
+```
+pnpm install
+node scripts/skill-packs-sync.mjs ffmpeg-skill   # post-production pack (git, FFmpeg >= 6.1, Python >= 3.10)
+```
+
+### Use it
+| You want | Run |
+| :--- | :--- |
+| The web Director (needs a model key) | `pnpm dev`, open http://localhost:3000. In the studio, the Director calls `set-delivery` (platform, e.g. shorts) then `add-clip` per scene; export runs post-production. |
+| Claude Code or Codex CLI, no API key | Open this repo in the CLI. It reads `CLAUDE.md` / `AGENTS.md`. Slash commands: `/make-short <brief>`, `/narrate <brief>`, `/check-blocks`. Helpers: `pnpm tsx scripts/vibe.mjs blocks`, `pnpm tsx scripts/vibe.mjs validate <file>`. |
+| Render a composition JSON | `pnpm tsx scripts/render-composition.mjs examples/queue-llm-jobs.short.json out/` |
+| Narrated, captioned Short | `STUDIO_DIR=~/content-studio STUDIO_KOKORO_DIR=<model dir> PYTHON=<venv python> NARRATION_ENGINE=kokoro pnpm tsx scripts/make-narrated-short.mjs examples/queue-llm-jobs.script.json out/` |
+| Check the layout of every block | `pnpm tsx scripts/vertical-stills.mjs out/stills` |
+
+Narration reuses the voice code of a separate [content-studio](https://github.com/akashp1712/content-studio) checkout (an adapter, nothing copied). Setup details, caveats and licences: [`docs/skill-packs.md`](docs/skill-packs.md).
+
+### What is in it
+- **14 blocks**, all with a vertical layout (`KineticTitle`, `BulletReveal`, `StatReveal`, `BarChart`, `CodeReveal`, `FlowDiagram`, `SplitCompare`, `BigQuote`, `DeviceMockup`, `AudioPulse`, `LogoOutro`, `LowerThird`, `WipeReveal`, `ProgressTrack`).
+- **Skill packs** (pinned, licence-checked): kajisho5/ffmpeg-skill, iart-ai/motion-skills and three iart-ai video skills, all MIT. Sync with `scripts/skill-packs-sync.mjs`.
+- **Post-production**: fit 1080x1920, loudness -14 LUFS, 12 platform checks (the only WARN on the sample is "no subtitle track", because captions are burned in).
+- **Voice**: Kokoro (StackTale brand voice, free and local) or edge-tts (testing only). No paid provider is wired.
+
+### Licences
+VibeFrames is MIT. Skill packs: MIT. Kokoro: kokoro-onnx code MIT, Kokoro-82M weights Apache-2.0 (checked at source on 1 Dec 2026). edge-tts: content-studio's own notes say its terms do not clearly allow commercial use, so use it for tests only. OpenMontage (AGPL) was an inspiration for structure only; no code was copied.
+
+### Known limits
+- In the block grid, AudioPulse (bars sit in the bottom-left corner) and CodeReveal (small text) still look weak on vertical; they fit the frame but need a design pass.
+- Verified on a 3-scene demo (12 s). Long videos, more than 2 bars, long labels and many-node diagrams are not tested.
+- The sample in the screenshots was rendered at half scale on a 1-core machine; a real render is sharper.
+- Nobody has listened to the Kokoro sample yet; loudness was measured (-14.0 LUFS), not judged by ear.
+- The no-API-key route was checked for the helper scripts and renders; it was not run inside a live Claude Code or Codex session.
+- No background music beyond the StackTale pad, no stock footage, no paid voices.
+
+---
+
 ## ✨ The idea
 
 Editing video is click-heavy and slow. VibeFrames replaces the timeline with a
