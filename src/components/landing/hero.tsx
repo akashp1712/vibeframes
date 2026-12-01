@@ -26,26 +26,36 @@ function OpenTake() {
 
 export function Hero() {
   const [playing, setPlaying] = useState(false);
+  const [chapter, setChapter] = useState<number | null>(null);
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState("Shutter.");
   const cut = reviseClip(film, "shutter-camera", { heading: title.trim() || "Shutter." });
   return (
-    <section className="mx-auto w-full max-w-6xl px-5 pb-14 pt-10 sm:px-8 sm:pt-20">
+    <section className="mx-auto w-full max-w-6xl px-5 pb-14 pt-10 sm:px-8 sm:pt-14">
       <div className="mb-8 grid items-end gap-4 md:grid-cols-[3fr_2fr]">
-        <h1 className="text-balance font-serif text-5xl leading-[.98] tracking-[-.06em] text-stone-950 sm:text-7xl">
+        <h1 className="text-balance font-serif text-6xl leading-[.91] tracking-[-.06em] text-stone-950 sm:text-8xl">
           A film studio
           <br />
-          you can direct.
+          <em>you can direct.</em>
         </h1>
-        <p className="max-w-sm pb-1 text-base leading-relaxed text-stone-600">
-          Make motion films through conversation. Start with a working cut, bring your brand
-          references, and render locally.
-        </p>
+        <div>
+          <p className="max-w-sm pb-1 text-base leading-relaxed text-stone-600">
+            Turn footage and a creative brief into a motion film. Direct it with Claude Code or
+            Codex, then render it on your machine.
+          </p>
+          <a
+            href="#local"
+            className="mt-3 inline-block text-sm font-semibold underline underline-offset-4"
+          >
+            Start locally ↓
+          </a>
+        </div>
       </div>
       <div className="relative aspect-video overflow-hidden rounded-lg bg-stone-950 text-white">
-        {playing || editing ? (
+        {playing || editing || chapter !== null ? (
           <Player
-            key={editing ? "edit" : "watch"}
+            key={editing ? "edit" : "watch-" + chapter}
+            initialFrame={editing ? 0 : (chapter ?? 0)}
             component={VibeVideo}
             inputProps={{ composition: cut }}
             durationInFrames={totalFrames(cut)}
@@ -85,6 +95,28 @@ export function Hero() {
           </button>
         )}
       </div>
+      {!editing && (
+        <nav aria-label="Film chapters" className="vf-chapters">
+          {film.clips.map((clip, i) => (
+            <button
+              type="button"
+              key={clip.id}
+              onClick={() => {
+                setChapter(clip.from);
+                setPlaying(false);
+              }}
+            >
+              <span>
+                {["Camera", "Mechanism", "Long exposure", "Freeze frame", "Contact sheet"][i]}
+              </span>
+              <time>
+                {Math.floor(clip.from / film.fps / 60)}:
+                {String(Math.floor(clip.from / film.fps) % 60).padStart(2, "0")}
+              </time>
+            </button>
+          ))}
+        </nav>
+      )}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-stone-300 pb-5">
         <div>
           <strong className="text-base">Shutter</strong>
@@ -94,6 +126,7 @@ export function Hero() {
           type="button"
           aria-expanded={editing}
           onClick={() => {
+            setChapter(null);
             setEditing(!editing);
             setPlaying(false);
           }}

@@ -4,6 +4,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
+import { BrandKitSchema } from "../src/harness/brand/schema.ts";
 import { ClipSchema, CompositionSchema } from "../src/harness/composition/schema.ts";
 
 const SAMPLE_PROPS = {
@@ -25,7 +26,7 @@ const SAMPLE_PROPS = {
   WipeReveal: '{ heading, label }',
   ProgressTrack: '{ heading, value: 0-100, label }',
 };
-const [, , cmd, file] = process.argv;
+const [, , cmd, file, brandFile] = process.argv;
 if (cmd === "blocks") {
   for (const b of ClipSchema.shape.block.options) console.log(`${b.padEnd(14)} props ${SAMPLE_PROPS[b] ?? "{}"}`);
 } else if ((cmd === "validate" || cmd === "studio") && file) {
@@ -38,6 +39,11 @@ if (cmd === "blocks") {
     const id = randomUUID().replaceAll("-", "");
     const dir = process.env.VIBEFRAMES_DATA_DIR?.trim() || ".data/compositions";
     mkdirSync(dir, { recursive: true });
+    if (brandFile) {
+      const kit = BrandKitSchema.parse(JSON.parse(readFileSync(brandFile, "utf8")));
+      mkdirSync(join(dir, "brand"), {recursive:true});
+      writeFileSync(join(dir, "brand", id + ".json"), JSON.stringify(kit), {flag:"wx", mode:0o600});
+    }
     writeFileSync(join(dir, id + ".json"), JSON.stringify(c), { flag: "wx" });
     console.log("Open /studio/" + id + " on your local VibeFrames server.");
   }

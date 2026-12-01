@@ -12,6 +12,7 @@ import type { BrandKit } from "@/harness/brand/schema";
 import { Stage } from "@/components/studio/Stage";
 import { Timeline } from "@/components/studio/Timeline";
 import { Feed } from "@/components/studio/Feed";
+import { LocalDirector } from "@/components/local/LocalDirector";
 import { Composer } from "@/components/studio/Composer";
 import { PalettePicker } from "@/components/studio/PalettePicker";
 import { DEFAULT_PALETTE, type Palette } from "@/remotion/palettes";
@@ -28,6 +29,8 @@ export function StudioClient({ projectId, initialComposition, initialKit }: { in
   const [palette, setPalette] = useState<Palette>(DEFAULT_PALETTE);
   const { run: runExport, exporting } = useExport(projectId);
   const [expert, setExpert] = useState(false);
+  const [local, setLocal] = useState(true);
+  const [brand, setBrand] = useState(initialKit);
   const busy = isLoading;
 
   useEffect(() => {
@@ -64,20 +67,21 @@ export function StudioClient({ projectId, initialComposition, initialKit }: { in
         <aside className="studio-rail">
           <div className="studio-rail-head">Director</div>
           <Feed messages={messages} status={status} expert={expert} />
-          <BrandDirection projectId={projectId} initial={initialKit} />
+          <BrandDirection projectId={projectId} initial={initialKit} onSaved={setBrand} />
           {composition.clips.length > 0 && (
             <div className="studio-palette-bar">
               <span className="studio-palette-label">Palette</span>
               <PalettePicker value={palette} onChange={setPalette} />
             </div>
           )}
-          <Composer
+          <div className="vf-mode" aria-label="Director mode"><button disabled={busy} aria-pressed={local} onClick={()=>setLocal(true)}>Local session</button><button disabled={busy} aria-pressed={!local} onClick={()=>setLocal(false)}>Web API</button></div>
+          {local ? <div className="vf-handoff"><label>Edit note<textarea value={input} onChange={e=>setInput(e.target.value)} placeholder="What should change in this take?" rows={2}/></label><LocalDirector project={{id:projectId,composition,brand,note:input}}/></div> : <Composer
             value={input}
             onChange={setInput}
             onSubmit={submit}
             busy={busy}
             showSuggestions={!composition.clips.length && messages.length === 0}
-          />
+          />}
         </aside>
 
         <main className="studio-stage">

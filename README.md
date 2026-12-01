@@ -16,6 +16,23 @@
 
 ---
 
+## Direct with your local subscription
+
+Use Node 22.18+, pnpm, and an installed Claude Code or Codex CLI. Sign in inside the official CLI with a plan that includes it. Check the active account in Claude Code with `/status` or in Codex with `codex login status`. The local launch command inherits your CLI configuration, including any API-key settings. Model inference runs through that provider. Your cut, preview and export live on your machine.
+
+```sh
+pnpm install
+pnpm direct claude
+# Or choose Codex
+pnpm direct codex
+```
+
+The first session starts from a private copy of *Shutter*. Try “Change the first shot to After dark. Keep the soundtrack. Screen the revised cut.” Run `pnpm dev` in a second terminal for local previews.
+
+To continue an existing project, choose **Local session** in Studio, enter an edit note, and save the director file into your checkout. Run the command shown there. The file includes the cut, saved brand direction and reference images. Source footage and custom audio stay in `public/` in that checkout. Each launch writes a fresh working directory under `out/`. On a shared machine the director file contains your project references.
+
+[Claude Code sign-in](https://code.claude.com/docs/en/quickstart) · [Codex authentication](https://developers.openai.com/codex/auth/)
+
 ## Bring your own footage
 
 With FFmpeg and ffprobe installed, import seconds 2 through 8 of a local recording into a new take. Omit the times to use the whole recording.

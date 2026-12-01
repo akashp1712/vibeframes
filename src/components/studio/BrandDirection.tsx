@@ -28,7 +28,7 @@ async function prepareReference(file: File) {
   }
 }
 
-export function BrandDirection({ projectId, initial }: { projectId: string; initial: BrandKit }) {
+export function BrandDirection({ projectId, initial, onSaved }: { onSaved: (kit: BrandKit) => void; projectId: string; initial: BrandKit }) {
   const [kit, setKit] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -95,7 +95,7 @@ export function BrandDirection({ projectId, initial }: { projectId: string; init
             }}
           />
         </label>
-        <small>Saved references accompany each web Director request to your model provider.</small>
+        <small>Saved references travel with your director file. Web API requests send them to your configured model.</small>
         <button
           type="button"
           className="studio-send"
@@ -105,6 +105,7 @@ export function BrandDirection({ projectId, initial }: { projectId: string; init
             try {
               await saveBrandKit(projectId, kit);
               setSaved(kit);
+                onSaved(kit);
               toast.success("Art direction saved.");
             } catch {
               toast.error("Could not save art direction.");
