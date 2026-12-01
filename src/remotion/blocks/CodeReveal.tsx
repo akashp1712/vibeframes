@@ -11,7 +11,9 @@ export const CodeReveal: React.FC<{
   total?: number;
 }> = ({ filename = "example.ts", lines, accent = "#e08a5f", total = 130 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width: frameW } = useVideoConfig();
+  const cardW = Math.min(1100, frameW - 80); // never wider than the frame (Shorts/Reels are 1080 wide)
+  const codeSize = cardW < 1100 ? 28 : 34;
   const code = Array.isArray(lines) && lines.length ? lines : ["// …"];
 
   const cardP = spring({ frame, fps, config: { damping: 200 } });
@@ -48,7 +50,7 @@ export const CodeReveal: React.FC<{
         style={{
           opacity: cardP,
           transform: `scale(${scale})`,
-          width: 1100,
+          width: cardW,
           background: "linear-gradient(180deg, #15130e, #100e0a)",
           border: `1px solid rgba(232,137,74,0.25)`,
           borderRadius: 18,
@@ -63,7 +65,7 @@ export const CodeReveal: React.FC<{
         </div>
         <div style={{ padding: "26px 34px", minHeight: 220 }}>
           {shownLines.map((l, i) => (
-            <div key={i} style={{ color: "#cfc8ba", fontSize: 34, lineHeight: 1.75, whiteSpace: "pre" }}>
+            <div key={i} style={{ color: "#cfc8ba", fontSize: codeSize, lineHeight: 1.75, whiteSpace: "pre" }}>
               {l}
               {cursorOn && i === lastNonEmpty(shownLines) && (
                 <span style={{ color: accent }}>▌</span>

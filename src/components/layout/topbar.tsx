@@ -11,6 +11,7 @@ export function Topbar() {
           <span className="text-lg font-semibold tracking-tight">VibeFrames</span>
         </Link>
         <div className="flex items-center gap-3">
+          <Link href="/workflows" className="text-sm hover:underline">Workflows</Link>
           <Button
             variant="ghost"
             size="sm"

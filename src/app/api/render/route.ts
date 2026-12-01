@@ -36,7 +36,8 @@ export async function POST(req: Request) {
   });
 
   const inputProps = { composition, palette };
-  const comp = await selectComposition({ serveUrl, id: "VibeFrames", inputProps });
+  const browserExecutable = process.env.CHROME_PATH;
+  const comp = await selectComposition({ browserExecutable, serveUrl, id: "VibeFrames", inputProps });
 
   const outDir = path.resolve(process.cwd(), "public/exports");
   const file = `${projectId}-${totalFrames(composition)}.mp4`;
@@ -49,12 +50,24 @@ export async function POST(req: Request) {
   }
 
   await renderMedia({
+    browserExecutable,
     composition: comp,
     serveUrl,
     codec: "h264",
     outputLocation,
     inputProps,
   });
+
+  // Short-form targets: fit the frame, normalise loudness and run the platform check (ffmpeg-skill).
+  if (composition.delivery) {
+    const { runPostProduction } = await import("@/harness/postprod");
+    const post = await runPostProduction({ input: outputLocation, outDir: outDir, platform: composition.delivery.platform });
+    if (post.ok && post.finalPath) {
+      return Response.json({ url: `/exports/${path.basename(post.finalPath)}`, postProduction: "ok" });
+    }
+    // Keep the raw export usable and say why post-production did not run.
+    return Response.json({ url: `/exports/${file}`, postProduction: "skipped", note: post.note });
+  }
 
   return Response.json({ url: `/exports/${file}` });
 }

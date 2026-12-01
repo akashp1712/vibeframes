@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { isValidProjectId } from "@/lib/project-id";
+import { loadBrandKit } from "@/harness/brand/store";
+import { getComposition } from "@/harness/composition/store";
 import { StudioClient } from "./studio-client";
 
 /**
@@ -16,5 +18,5 @@ export default async function StudioProjectPage({
 }) {
   const { projectId } = await params;
   if (!isValidProjectId(projectId)) notFound();
-  return <StudioClient projectId={projectId} />;
+  return <StudioClient projectId={projectId} initialKit={loadBrandKit(projectId)} initialComposition={getComposition(projectId)} />;
 }

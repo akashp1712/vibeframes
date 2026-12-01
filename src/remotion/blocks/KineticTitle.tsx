@@ -10,7 +10,8 @@ export const KineticTitle: React.FC<{
   total?: number;
 }> = ({ eyebrow, words, accent = "#e08a5f", total = 90 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const vertical = height > width; // Shorts/Reels: stack one word per line, bigger, inside the safe width
   const items = Array.isArray(words) && words.length ? words : ["Untitled"];
 
   const eyebrowOp = interpolate(frame, [2, 16], [0, 1], clamp);
@@ -22,23 +23,23 @@ export const KineticTitle: React.FC<{
 
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", fontFamily: "Helvetica, Arial, sans-serif" }}>
-      <div style={{ textAlign: "center", transform: `translateY(${driftY}px)`, opacity: groupExit }}>
+      <div style={{ textAlign: "center", maxWidth: "92%", transform: `translateY(${driftY}px)`, opacity: groupExit }}>
         {eyebrow && (
           <div
             style={{
               opacity: Math.min(eyebrowOp, eyebrowExit),
               color: accent,
               fontFamily: "monospace",
-              fontSize: 26,
-              letterSpacing: "0.42em",
+              fontSize: vertical ? 34 : 26,
+              letterSpacing: vertical ? "0.3em" : "0.42em",
               textTransform: "uppercase",
-              marginBottom: 36,
+              marginBottom: vertical ? 56 : 36,
             }}
           >
             {eyebrow}
           </div>
         )}
-        <div style={{ display: "flex", gap: 28, justifyContent: "center", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", flexDirection: vertical ? "column" : "row", alignItems: "center", gap: vertical ? 12 : 28, justifyContent: "center", flexWrap: "wrap" }}>
           {items.map((w, i) => {
             const p = pop(frame, fps, 8 + i * 7, 14);
             const y = interpolate(p, [0, 1], [70, 0]);
@@ -53,7 +54,7 @@ export const KineticTitle: React.FC<{
                   transform: `translateY(${y}px) scale(${scale})`,
                   filter: `blur(${blur}px)`,
                   color: "#f7f3ec",
-                  fontSize: 148,
+                  fontSize: vertical ? 168 : 148,
                   fontWeight: 800,
                   letterSpacing: "-0.04em",
                   lineHeight: 1,

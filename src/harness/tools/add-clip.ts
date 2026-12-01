@@ -1,4 +1,6 @@
+import { ClipPropsSchema } from "./clip-props";
 import { z } from "zod";
+import { ClipSchema } from "../composition/schema";
 import { createTool } from "@mastra/core/tools";
 import { getComposition, setComposition } from "../composition/store";
 import { addClip } from "../composition/mutations";
@@ -17,10 +19,9 @@ export function createAddClipTool() {
       "`from` should equal the previous clip's from + durationInFrames so scenes " +
       "play back-to-back.",
     inputSchema: z.object({
-      block: z
-        .enum(["KineticTitle", "BulletReveal", "StatReveal", "BarChart", "CodeReveal", "FlowDiagram", "SplitCompare", "BigQuote", "DeviceMockup", "AudioPulse", "LogoOutro", "LowerThird", "WipeReveal", "ProgressTrack"])
+      block: ClipSchema.shape.block
         .describe(
-          "Scene type. KineticTitle = bold opener; words fly in one by one. " +
+          "Footage = play an existing locally imported recording by asset filename, with optional heading and mute. ShutterStudy = camera, shutter mechanism, exposure photographs and contact sheet. OpticalStudy = moving print layers that demonstrate moiré interference. KineticTitle = bold opener; words fly in one by one. " +
             "BulletReveal = a heading + 2–4 bullets as numbered cards. " +
             "StatReveal = one big number that counts up, with a label. " +
             "BarChart = animated bars for comparing 2–5 values (bars spring up). " +
@@ -41,47 +42,7 @@ export function createAddClipTool() {
         .int()
         .min(15)
         .describe("Length in frames at 30fps. Typical scene = 60–120."),
-      props: z
-        .object({
-          eyebrow: z.string().optional().describe("KineticTitle: small label above the words."),
-          words: z
-            .array(z.string())
-            .optional()
-            .describe("KineticTitle: 2–4 words that animate in one at a time, e.g. ['Ship','faster']."),
-          heading: z.string().optional().describe("BulletReveal/WipeReveal/ProgressTrack: headline."),
-          bullets: z
-            .array(z.string())
-            .optional()
-            .describe("BulletReveal: 2–4 short bullet strings (≤5 words each)."),
-          value: z.number().optional().describe("StatReveal: number to count up to; ProgressTrack: target percent (0–100)."),
-          suffix: z.string().optional().describe("StatReveal: unit after the number, e.g. '%', 'x', 'ms'."),
-          label: z.string().optional().describe("StatReveal/BarChart/BulletReveal/LowerThird/WipeReveal/ProgressTrack: caption."),
-          bars: z
-            .array(z.object({ label: z.string(), value: z.number() }))
-            .optional()
-            .describe("BarChart: 2–5 { label, value } pairs to compare, e.g. [{label:'Us',value:40},{label:'Them',value:12}]."),
-          filename: z.string().optional().describe("CodeReveal: the file name shown in the window chrome."),
-          lines: z
-            .array(z.string())
-            .optional()
-            .describe("CodeReveal: lines of code to type out (keep short, ≤6 lines)."),
-          nodes: z
-            .array(z.string())
-            .optional()
-            .describe("FlowDiagram: 2–5 short node labels in flow order, e.g. ['Prompt','Agent','Render']."),
-          leftLabel: z.string().optional().describe("SplitCompare: left panel label, e.g. 'Before'."),
-          leftValue: z.string().optional().describe("SplitCompare: left panel big value, e.g. '2 days'."),
-          rightLabel: z.string().optional().describe("SplitCompare: right panel label, e.g. 'After'."),
-          rightValue: z.string().optional().describe("SplitCompare: right panel big value (the winner), e.g. '2 min'."),
-          quote: z.string().optional().describe("BigQuote: the quote text (one punchy sentence)."),
-          author: z.string().optional().describe("BigQuote: who said it."),
-          url: z.string().optional().describe("DeviceMockup: the browser URL bar text, e.g. 'nova.dev'."),
-          screenTitle: z.string().optional().describe("DeviceMockup: big headline shown on the product screen."),
-          screenSub: z.string().optional().describe("DeviceMockup: subtitle under the screen headline."),
-          title: z.string().optional().describe("LogoOutro/LowerThird: brand or card title."),
-          tagline: z.string().optional().describe("LogoOutro: short line under the title / CTA."),
-        })
-        .describe("Props for the chosen block. Only fill the ones that block uses."),
+      props: ClipPropsSchema.describe("Props for the chosen block. Only fill the ones that block uses."),
     }),
     execute: async (args, context) => {
       const projectId = context?.requestContext?.get("projectId") as string | undefined;

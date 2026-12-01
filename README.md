@@ -1,37 +1,330 @@
-# VibeFrames
+# 🎬 VibeFrames
 
-**Your agent did the work. Let them see it.**
+> **An AI agent that directs real videos — through conversation.**
+> You describe the video you want. A Mastra **AgentController** turns it into a
+> structured composition, calling one typed tool per scene, and **Remotion**
+> renders it — previewed live in the browser and exportable to a real MP4.
 
-A workflow-film studio for AI automation agencies. Turn a reviewed set of execution events into an editable client-facing video: request, actions, human approval and source-reported outcome.
+<div align="center">
 
-## Start
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Framework: Next.js 16](https://img.shields.io/badge/Framework-Next.js%2016-black.svg?style=flat&logo=next.js)](https://nextjs.org)
+[![Engine: Remotion](https://img.shields.io/badge/Engine-Remotion-0b84f3.svg)](https://remotion.dev)
+[![Agent: Mastra](https://img.shields.io/badge/Agent-Mastra%20AgentController-cyan.svg)](https://mastra.ai)
 
-```sh
-corepack enable
-pnpm install --frozen-lockfile
-pnpm dev
-```
+</div>
 
-Open `/create`. Try the illustrative sample, or import/paste normalized JSON using the downloadable example. Optionally import a previous run to create a source-bound change scene. Download a reviewed delivery record with source fingerprints and scene bindings. Edit the brief, compose six scenes, choose one of three formats and themes, review the source, and export. Drafts save locally; download the project JSON to keep a portable copy.
+---
 
-Browser export uses MP4 where supported and WebM otherwise. For a reliable MP4 render:
+## Direct with your local subscription
 
-```sh
-pnpm render:film
-pnpm render:film ./vibeframes-project.json ./out/client-film.mp4
-```
-
-Optional OpenAI direction requires `OPENAI_API_KEY`; the studio works without it. AI calls send the reviewed brief and normalized events, not screenshots. See the architecture document before enabling AI on a hosted deployment.
-
-- [Moat thesis, staged build and paid-pilot plan](docs/product-plan.md)
-- [Product decision and competitive research](docs/product-research.md)
-- [Architecture, setup and limitations](docs/architecture.md)
+Use Node 22.18+, pnpm, and an installed Claude Code or Codex CLI. Sign in inside the official CLI with a plan that includes it. Check the active account in Claude Code with `/status` or in Codex with `codex login status`. The local launch command inherits your CLI configuration, including any API-key settings. Model inference runs through that provider. Your cut, preview and export live on your machine.
 
 ```sh
-pnpm typecheck
-pnpm test
-pnpm lint
-pnpm build
+pnpm install
+pnpm direct claude
+# Or choose Codex
+pnpm direct codex
 ```
 
-The earlier general-purpose editor remains at `/studio`. New workflow films use a separate validated source/story contract and a deterministic Remotion composition.
+The first session starts from a private copy of *Shutter*. Try “Change the first shot to After dark. Keep the soundtrack. Screen the revised cut.” Run `pnpm dev` in a second terminal for local previews.
+
+To continue an existing project, choose **Local session** in Studio, enter an edit note, and save the director file into your checkout. Run the command shown there. The file includes the cut, saved brand direction and reference images. Source footage and custom audio stay in `public/` in that checkout. Each launch writes a fresh working directory under `out/`. On a shared machine the director file contains your project references.
+
+[Claude Code sign-in](https://code.claude.com/docs/en/quickstart) · [Codex authentication](https://developers.openai.com/codex/auth/)
+
+## Bring your own footage
+
+With FFmpeg and ffprobe installed, import seconds 2 through 8 of a local recording into a new take. Omit the times to use the whole recording.
+
+```sh
+node scripts/import-footage.mjs recording.mov out/my-cut.json 2 8
+node scripts/vibe.mjs studio out/my-cut.json
+node scripts/render-composition.mjs out/my-cut.json out/
+```
+
+The importer keeps the source audio, prepares a local 30 fps MP4 in `public/imports/`, and writes a new composition. Files in that folder are served by your local studio. A footage shot accepts a heading and a mute setting. Keep its media with the project when moving a cut to another machine.
+
+## Direct a film from chat
+
+Open this repository in Claude Code, Codex or Grok Build and ask:
+
+> Use direct-film. Screen Shutter, the narrated exposure short. Keep the click and the local voice. Change the last shot’s headline to “One rainy night.” Render a new take.
+
+[Shutter](examples/shutter.json) has five editable shots, an original score, and local Kokoro narration. Open a fresh studio and select **Screen Shutter** to play it. [Production notes and voice cues](examples/shutter/README.md). With dependencies installed and Node 22.18+:
+
+```sh
+node scripts/render-composition.mjs examples/shutter.json out/
+node scripts/vibe.mjs studio examples/shutter.json
+```
+
+Open the printed project path on your local dev server for playback and export. Each imported take gets its own project. In the web Director, save a brand direction and up to three reference images. The Director receives them again on follow-up edits. Ask to change a single shot by description. Expert mode reveals the timeline and tool activity.
+
+Set `VIBEFRAMES_WEB_SEARCH=1` with a search-capable OpenAI or Anthropic model and its provider key to enable provider-hosted web search in the Mastra Director. Local coding-agent chats use their host's own search and image capabilities. [Research and design decisions](docs/directing-research.md)
+
+## 🎥 VibeFrames as a viral content engine
+
+VibeFrames now makes vertical Shorts/Reels/TikTok videos end to end: a Director (the web app, or your own Claude Code / Codex CLI) writes a typed composition, Remotion renders it, an optional free voice-over with burned-in captions is added, and an ffmpeg post-production step fits the frame, sets loudness to -14 LUFS and checks the platform rules.
+
+![All 14 blocks at 1080x1920](docs/screenshots/all-blocks-vertical.png)
+
+*All 14 scene blocks rendered at 1080x1920 (real stills from `scripts/vertical-stills.mjs`).*
+
+![Narrated Short frames](docs/screenshots/narrated-short-frames.png)
+
+*Five frames of the narrated sample: kinetic title, flow diagram, stat, with captions in the bottom band.*
+
+### Install
+```
+pnpm install
+node scripts/skill-packs-sync.mjs ffmpeg-skill   # post-production pack (git, FFmpeg >= 6.1, Python >= 3.10)
+```
+
+### Use it
+| You want | Run |
+| :--- | :--- |
+| The web Director (needs a model key) | `pnpm dev`, open http://localhost:3000. In the studio, the Director calls `set-delivery` (platform, e.g. shorts) then `add-clip` per scene; export runs post-production. |
+| Claude Code or Codex CLI, no API key | Open this repo in the CLI. It reads `CLAUDE.md` / `AGENTS.md`. Slash commands: `/make-short <brief>`, `/narrate <brief>`, `/check-blocks`. Helpers: `pnpm tsx scripts/vibe.mjs blocks`, `pnpm tsx scripts/vibe.mjs validate <file>`. |
+| Render a composition JSON | `pnpm tsx scripts/render-composition.mjs examples/queue-llm-jobs.short.json out/` |
+| Narrated, captioned Short | `STUDIO_DIR=~/content-studio STUDIO_KOKORO_DIR=<model dir> PYTHON=<venv python> NARRATION_ENGINE=kokoro pnpm tsx scripts/make-narrated-short.mjs examples/queue-llm-jobs.script.json out/` |
+| Check the layout of every block | `pnpm tsx scripts/vertical-stills.mjs out/stills` |
+
+Narration reuses the voice code of a separate [content-studio](https://github.com/akashp1712/content-studio) checkout (an adapter, nothing copied). Setup details, caveats and licences: [`docs/skill-packs.md`](docs/skill-packs.md).
+
+### What is in it
+- **14 blocks**, all with a vertical layout (`KineticTitle`, `BulletReveal`, `StatReveal`, `BarChart`, `CodeReveal`, `FlowDiagram`, `SplitCompare`, `BigQuote`, `DeviceMockup`, `AudioPulse`, `LogoOutro`, `LowerThird`, `WipeReveal`, `ProgressTrack`).
+- **Skill packs** (pinned, licence-checked): kajisho5/ffmpeg-skill, iart-ai/motion-skills and three iart-ai video skills, all MIT. Sync with `scripts/skill-packs-sync.mjs`.
+- **Post-production**: fit 1080x1920, loudness -14 LUFS, 12 platform checks (the only WARN on the sample is "no subtitle track", because captions are burned in).
+- **Voice**: Kokoro (StackTale brand voice, free and local) or edge-tts (testing only). No paid provider is wired.
+
+### Licences
+VibeFrames is MIT. Skill packs: MIT. Kokoro: kokoro-onnx code MIT, Kokoro-82M weights Apache-2.0 (checked at source on 1 Dec 2026). edge-tts: content-studio's own notes say its terms do not clearly allow commercial use, so use it for tests only. OpenMontage (AGPL) was an inspiration for structure only; no code was copied.
+
+### Known limits
+- In the block grid, AudioPulse (bars sit in the bottom-left corner) and CodeReveal (small text) still look weak on vertical; they fit the frame but need a design pass.
+- Verified on a 3-scene demo (12 s). Long videos, more than 2 bars, long labels and many-node diagrams are not tested.
+- The sample in the screenshots was rendered at half scale on a 1-core machine; a real render is sharper.
+- Nobody has listened to the Kokoro sample yet; loudness was measured (-14.0 LUFS), not judged by ear.
+- The no-API-key route was checked for the helper scripts and renders; it was not run inside a live Claude Code or Codex session.
+- No background music beyond the StackTale pad, no stock footage, no paid voices.
+
+---
+
+## ✨ The idea
+
+Editing video is click-heavy and slow. VibeFrames replaces the timeline with a
+conversation: you **describe**, an agent **directs**. The trick is a clean seam —
+the agent never touches pixels. It produces a typed JSON **composition**; Remotion
+turns that JSON into frames. The agent is smart about *what* the video says; the
+renderer is deterministic about *how* it looks.
+
+---
+
+## 🚀 How it works
+
+```
+  ┌──────────┐  prompt  ┌─────────────────────────────────┐   JSON   ┌────────────┐
+  │          │ ───────► │      Mastra AgentController      │ ───────► │  Remotion  │
+  │   You    │          │   ┌───────────────────────────┐  │ (clips)  │  <Player>  │
+  │ describe │          │   │  Director agent            │  │          │  + render  │
+  │  a video │ ◄─────── │   │  add-clip · get-composition│  │ ◄──────  │  → MP4     │
+  │          │   SSE    │   └───────────────────────────┘  │          │            │
+  └──────────┘  events  └─────────────────────────────────┘          └────────────┘
+```
+
+1. **You prompt** the Director (e.g. *"a 10s teaser for Bolt DB — queries run 40x faster"*).
+2. **The Director composes.** It calls `add-clip` once per scene, in order,
+   choosing a block (`KineticTitle`, `BulletReveal`, `StatReveal`, `LogoOutro`) and
+   filling its props. Each call appends to the project's composition JSON.
+3. **SSE streams the work** back to the studio — you watch scenes appear in the
+   timeline and the live `<Player>` preview update as the agent builds.
+4. **Export** hits `/api/render`, which runs Remotion server-side
+   (`bundle → selectComposition → renderMedia`) and returns a real 1080p MP4.
+
+There's no brief/storyboard/validate ceremony and no HTML video engine — one agent,
+two tools, a typed composition, and a real renderer.
+
+---
+
+## 🧱 Architecture
+
+### 1. Harness & AgentController Structure
+
+The Mastra `AgentController` governs the project-level orchestration. Each project's lifecycle is isolated in a dynamic, stateful `Session` backed by a SQLite database:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          MASTRA AGENTCONTROLLER                             │
+│                                                                             │
+│  ┌───────────────────────────────────────────────────────────────────────┐  │
+│  │                     Project Session (isolated state)                  │  │
+│  │                                                                       │  │
+│  │   Memory (LibSQL) ◄───────►  [ Agent Mode ]  ◄─────► System Prompt    │  │
+│  │   (Threads & Messages)        (Director)         (instructions +      │  │
+│  │                                   ▲               compose skill)      │  │
+│  │                                   │                                   │  │
+│  │                                   ▼                                   │  │
+│  │                             [ Workspace ]                             │  │
+│  │                         ┌─────────┴─────────┐                         │  │
+│  │                         ▼                   ▼                         │  │
+│  │                 Skills Registry     Local Filesystem                  │  │
+│  │                 (compose.md)        (director/skills/)                │  │
+│  │                                                                       │  │
+│  └───────────────────────────────────┬───────────────────────────────────┘  │
+│                                      │                                      │
+│                                      ▼ (Registered System Tools)            │
+│                            ┌───────────────────┐                            │
+│                            │    Agent Tools    │                            │
+│                            ├───────────────────┤                            │
+│                            │ add-clip          │                            │
+│                            │ clear-composition │                            │
+│                            │ get-composition   │                            │
+│                            └───────────────────┘                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 2. Data Flow: Composition to Render Output
+
+The journey from a user's natural language request to progressive browser rendering, and finally to a compiled MP4 video:
+
+```
+┌─────────────────┐             1. Send Prompt            ┌──────────────────┐
+│                 │ ────────────────────────────────────► │                  │
+│                 │                                       │   /api/chat      │
+│                 │ ◄──────────────────────────────────── │                  │
+│                 │       3. Progressive SSE Stream       └────────┬─────────┘
+│  Studio Client  │        (tool_start, tool_end, etc.)            │
+│  (Next.js App)  │                                                │ 2. Agent runs
+│                 │ ◄──────────────────────┐                       │    tool loop
+│                 │                        │                       ▼
+│                 │    5. stable state     │              ┌──────────────────┐
+│                 │       derivation       │              │ Harness Director │
+│                 │                        │              │ (Mastra Session) │
+└────────┬────────┘                        │              └────────┬─────────┘
+         │                                 │                       │
+         │ 4. Read inputProps              │                       │ writes to
+         ▼                                 │                       ▼
+┌─────────────────┐                        │              ┌──────────────────┐
+│ Remotion Player │ ───────────────────────┘              │   Composition    │
+│    (Browser)    │                                       │   Store (Disk)   │
+└─────────────────┘                                       └────────┬─────────┘
+                                                                   │
+┌─────────────────┐                 6. Read JSON                   │
+│   /api/render   │ ◄──────────────────────────────────────────────┘
+│  (Remotion SSR) │
+└────────┬────────┘
+         │
+         │ 7. bundle + renderMedia (deterministic)
+         ▼
+┌─────────────────┐
+│   Output MP4    │
+│ (public/exports)│
+└─────────────────┘
+```
+
+### The seam: one typed composition
+
+The agent and the renderer meet at exactly one place — the composition JSON
+(`src/harness/composition/schema.ts`):
+
+```ts
+type Composition = {
+  fps: number; width: number; height: number;
+  clips: {
+    id: string;
+    block: "KineticTitle" | "BulletReveal" | "StatReveal" | "LogoOutro";
+    from: number;              // start frame (30fps)
+    durationInFrames: number;
+    props: Record<string, unknown>;   // block-specific
+  }[];
+};
+```
+
+The agent **writes** it (via `add-clip`); Remotion **reads** it (via `VibeVideo`).
+Neither knows the other's internals.
+
+### The agent (Mastra AgentController + Session)
+
+- **`src/harness/index.ts`** — creates one `AgentController` per project and a live
+  `Session` to drive it. Cached so LibSQL + memory aren't rebuilt per request.
+- **`src/harness/director/`** — the single agent: `agent.ts` (Mastra wiring),
+  `prompt.ts` (a ~16-line system prompt — the block-picking guidance lives in the
+  tool schema, not the prompt).
+- **`src/harness/tools/`** — `add-clip` (append a scene) and `get-composition`
+  (inspect). The `projectId` is injected server-side via `RequestContext`, so the
+  agent never has to pass it.
+- **State is deliberately tiny** (`state.ts`): just the project handle. The
+  composition itself lives in a disk-backed store (`composition/store.ts`).
+
+### The renderer (Remotion)
+
+- **`src/remotion/blocks/`** — each block is a React component that's a pure
+  function of `useCurrentFrame()` (spring/interpolate animation). Add a block here
+  + to the schema enum to teach the agent a new scene type.
+- **`src/remotion/VibeVideo.tsx`** — maps the composition JSON onto blocks with
+  `<Sequence>`, over an always-on `Backdrop` (drifting glows + grain).
+- **`src/remotion/Root.tsx`** — the SSR entry; `calculateMetadata` sizes each render
+  to the actual composition.
+
+### Transport & UI
+
+- **`src/app/api/chat/route.ts`** — SSE: subscribes to the session's event bus,
+  filters noise, streams `tool_start`/`tool_end`/`text_delta`/`run.*` to the client.
+- **`src/app/api/render/route.ts`** — Remotion SSR → MP4 (input-validated against
+  path traversal).
+- **`src/components/studio/`** — the Director's console: `Topbar`, `Feed` (meaningful
+  agent activity — "Added a stat — 40x"), `Composer` (prompt + starter templates),
+  `Stage` (`<Player>`), `Timeline`. Light editorial theme, consistent with the
+  marketing site.
+
+---
+
+## 🛠️ Tech stack
+
+| Layer | Technology | Why |
+| :--- | :--- | :--- |
+| **Agent runtime** | [Mastra](https://mastra.ai) 1.50 `AgentController` + `Session` | Session-oriented host: one agent, typed state, streamed events. |
+| **Video engine** | [Remotion](https://remotion.dev) | React → deterministic video. Same components preview *and* render. |
+| **Model** | OpenAI `gpt-4o` by default; Claude Opus 5.5 (`claude-opus-5-5`) optional via [AI SDK](https://sdk.vercel.ai) | Set `VIBEFRAMES_MODEL=claude-opus-5-5` and `ANTHROPIC_API_KEY` to opt in. |
+| **Framework** | Next.js 16 (App Router), React 19 | SSE routes, per-project `/studio/[projectId]`. |
+| **Storage** | LibSQL (file-backed) | Threads, messages, composition snapshots. |
+| **UI** | Tailwind v4 + MagicUI | Warm editorial light theme, subtle motion. |
+
+---
+
+## 🏃 Run it locally
+
+```bash
+pnpm install
+echo "OPENAI_API_KEY=sk-..." > .env.local     # required for the Director
+pnpm dev                                        # http://localhost:3000
+```
+
+- **`/`** — the marketing page (with a live Remotion sample in the hero).
+- **`/studio`** — mints a project and opens the console. Pick a template or
+  describe a video, watch it build, then **Export MP4**.
+
+To run the Director with Claude Opus 5.5, set `VIBEFRAMES_MODEL=claude-opus-5-5`
+and `ANTHROPIC_API_KEY` in `.env.local`. OpenAI remains the default; do not
+change the model ID without configuring its matching provider key.
+
+Useful env: `VIBEFRAMES_MODEL` (agent model), `VIBEFRAMES_DATA_DIR` (composition
+store), `VIBEFRAMES_WORKSPACE` (scratch workspace dir).
+
+---
+
+## 🗺️ Status
+
+**v0.1** — the full loop is real and verified end-to-end: prompt → agent → typed
+composition → live preview → exported MP4.
+
+Next: richer block palette, audio/narration, in-timeline editing, and deploy
+(Remotion Lambda for at-scale rendering).
+
+## 📄 License
+
+MIT.
+
+### Workflow films
+
+Open [/workflows](/workflows) to see the workflow-film example or [/create](/create) to turn reviewed events into a client handoff. [Workflow film setup and export](docs/workflow-films.md) covers source import, previous-run comparison, local drafts and delivery records.

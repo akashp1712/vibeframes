@@ -31,3 +31,8 @@ minimumReleaseAgeExclude:
   - '@remotion/web-renderer@4.0.544'
   - '@remotion/zod-types@4.0.544'
   - remotion@4.0.544
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  msw: false

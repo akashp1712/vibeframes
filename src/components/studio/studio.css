@@ -545,3 +545,31 @@
   font-size: 10px;
   color: var(--ink-faint);
 }
+
+.expert-toggle { color: var(--ink-soft); padding: 5px 9px; cursor: pointer; border-radius: 6px; }
+.expert-toggle[aria-pressed=true] { background: var(--card-sunken); color: var(--ink); }
+.brand-direction { border-top: 1px solid var(--line); padding: 10px 18px; font-size: 13px; overflow: auto; flex-shrink: 0; max-height: 45%; }
+.brand-direction summary { cursor: pointer; font-weight: 550; }
+.brand-direction fieldset { display: grid; gap: 10px; padding: 12px 0 2px; }
+.brand-direction label { display: grid; gap: 4px; color: var(--ink-soft); }
+.brand-direction textarea { padding: 8px; background: var(--card-sunken); border-radius: 5px; }
+.brand-direction input::file-selector-button { margin-right: 7px; text-decoration: underline; cursor: pointer; }
+.brand-direction small { color: var(--ink-soft); }
+.brand-direction .studio-send { justify-self: start; }
+.brand-swatches { display: flex; gap: 6px; }
+.brand-swatches button { position: relative; cursor: pointer; }
+.brand-swatches img { width: 54px; height: 54px; object-fit: cover; border-radius: 4px; }
+.brand-swatches span { position: absolute; top: 0; right: 2px; color: white; text-shadow: 0 0 4px black; }
+.studio-screen { max-width: 100%; }
+.studio-stage-inner { padding-bottom: 30px; }
+@media (max-width: 740px) {
+  .studio-shell { grid-template-columns: 1fr; grid-template-rows: auto minmax(220px, 43dvh) minmax(0, 1fr); overflow-y: auto; }
+  .studio-stage { grid-row: 2; }
+  .studio-rail { grid-row: 3; overflow-y: auto; }
+  .studio-stage-inner { padding: 10px; }
+  .studio-template-grid { display: flex; overflow-x: auto; }
+  .studio-template { min-width: 125px; }
+  .studio-topbar { padding: 8px; }
+  .studio-meta { gap: 4px; }
+  .studio-status-chip { display: none; }
+}

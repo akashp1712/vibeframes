@@ -12,9 +12,9 @@ const EMPTY: Composition = { fps: 30, width: 1920, height: 1080, clips: [] };
  * composition's content changes — otherwise <Player> receives fresh
  * `inputProps` on every SSE tick and resets playback (the "auto-pause" bug).
  */
-export function useComposition(messages: ChatMessage[]): Composition {
+export function useComposition(messages: ChatMessage[], initial: Composition = EMPTY): Composition {
   const latest = useMemo(() => {
-    let currentLatest: Composition = EMPTY;
+    let currentLatest: Composition = initial;
     for (const m of messages) {
       for (const t of m.tools ?? []) {
         const result = t.result as { composition?: Composition } | undefined;
@@ -22,7 +22,7 @@ export function useComposition(messages: ChatMessage[]): Composition {
       }
     }
     return currentLatest;
-  }, [messages]);
+  }, [messages, initial]);
 
   const [state, setState] = useState<{ sig: string; value: Composition }>({
     sig: JSON.stringify(EMPTY),

@@ -1,0 +1,63 @@
+{
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "narration": {
+    "audio": "score/registration.mp3",
+    "captions": []
+  },
+  "clips": [
+    {
+      "id": "plate-1",
+      "durationInFrames": 120,
+      "block": "OpticalStudy",
+      "props": {
+        "eyebrow": "Optical studies   /   Plate 01",
+        "heading": "Who drew the waves?",
+        "label": "Every mark on these two plates is a circle.",
+        "pattern": "rings",
+        "ink": "vermilion"
+      },
+      "from": 0
+    },
+    {
+      "id": "plate-2",
+      "durationInFrames": 120,
+      "block": "OpticalStudy",
+      "props": {
+        "eyebrow": "Optical studies   /   Plate 02",
+        "heading": "Turn one layer.",
+        "label": "Two sets of straight lines cross. Wider bands appear between them.",
+        "pattern": "lines",
+        "ink": "cobalt"
+      },
+      "from": 120
+    },
+    {
+      "id": "plate-3",
+      "durationInFrames": 120,
+      "block": "OpticalStudy",
+      "props": {
+        "eyebrow": "Optical studies   /   Plate 03",
+        "heading": "Try it with dots.",
+        "label": "Evenly spaced dots overlap to form a much larger grid.",
+        "pattern": "dots",
+        "ink": "lichen"
+      },
+      "from": 240
+    },
+    {
+      "id": "plate-4",
+      "durationInFrames": 120,
+      "block": "OpticalStudy",
+      "props": {
+        "eyebrow": "Optical studies   /   Plate 04",
+        "heading": "Meet moir\u00e9.",
+        "label": "The third pattern appears wherever the two layers overlap.",
+        "pattern": "rings",
+        "ink": "vermilion"
+      },
+      "from": 360
+    }
+  ]
+}

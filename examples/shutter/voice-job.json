@@ -1,0 +1,14 @@
+{
+  "voice": "bm_fable:70,bm_george:30",
+  "speed": 0.96,
+  "lang": "en-gb",
+  "cache": "out/shutter-voice",
+  "lines": [
+    {"id": "listen", "text": "Listen.", "at": 0.16},
+    {"id": "click", "text": "That little click?", "at": 1.78},
+    {"id": "shutter", "text": "It just opened the shutter.", "at": 3.69},
+    {"id": "drag", "text": "Hold it open, and the city smears into light.", "at": 6.12},
+    {"id": "freeze", "text": "Close it fast, and a single drop hangs in the air.", "at": 10.12},
+    {"id": "contact", "text": "Same city. Different time.", "at": 14.75}
+  ]
+}
