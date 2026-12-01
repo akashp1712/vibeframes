@@ -29,3 +29,9 @@ Not adopted: AgriciDaniel/claude-shorts (MIT, idea source only), zhuyansen/aweso
 2. Format manifests (stat reel, repo of the day, job drop) as typed JSON the Director can pick, inspired by OpenMontage's pipeline manifests.
 3. Channel style playbooks (palette, fonts, pacing), inspired by OpenMontage's style playbooks.
 4. Approval gate before any publish, plus a per-post reach log.
+
+## Slice 2: post-production stage
+`src/harness/postprod/index.ts`: `planPostProduction` / `runPostProduction` run the pinned ffmpeg-skill after a Remotion export:
+`export.py --preset shorts|reels|tiktok` (fit 1080x1920, bt709, aac) -> `loudness.py -I -14 --tp -1` -> `check.py --platform ...`.
+Needs `node scripts/skill-packs-sync.mjs ffmpeg-skill`, FFmpeg >= 6.1 and Python >= 3.10 on PATH. If the pack is missing or FFmpeg is too old, the runner returns the pack's own error instead of throwing.
+Verified on a real 12 s vertical render: all 12 platform checks ran, 11 PASS, 1 WARN (no subtitle track), -14.0 LUFS.
