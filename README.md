@@ -20,13 +20,13 @@
 
 Open this repository in Claude Code, Codex or Grok Build and ask:
 
-> Use direct-film. Make a 16-second optical experiment. Open with “Who drew the waves?”, let the viewer see the cause, and return to the opening image. Render it with sound.
+> Use direct-film. Screen Shutter, the narrated exposure short. Keep the click and the local voice. Change the last shot’s headline to “One rainy night.” Render a new take.
 
-The original [Registration cut](examples/registration.json) includes four editable shots and an original score. With dependencies installed and Node 22.18+:
+[Shutter](examples/shutter.json) has five editable shots, an original score, and local Kokoro narration. Open a fresh studio and select **Screen Shutter** to play it. [Production notes and voice cues](examples/shutter/README.md). With dependencies installed and Node 22.18+:
 
 ```sh
-node scripts/render-composition.mjs examples/registration.json out/
-node scripts/vibe.mjs studio examples/registration.json
+node scripts/render-composition.mjs examples/shutter.json out/
+node scripts/vibe.mjs studio examples/shutter.json
 ```
 
 Open the printed project path on your local dev server for playback and export. Each imported take gets its own project. In the web Director, save a brand direction and up to three reference images. The Director receives them again on follow-up edits. Ask to change a single shot by description. Expert mode reveals the timeline and tool activity.

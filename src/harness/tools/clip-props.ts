@@ -6,6 +6,7 @@ export const ClipPropsSchema = z.object({
     .regex(/^#[0-9a-fA-F]{6}$/)
     .optional()
     .describe("Exact six-digit brand accent, including the second ink in OpticalStudy."),
+  shot: z.enum(["camera","mechanism","drag","freeze","contact"]).optional().describe("ShutterStudy shot and camera movement."),
   pattern: z.enum(["rings", "lines", "dots"]).optional().describe("OpticalStudy screen geometry."),
   ink: z.enum(["vermilion", "cobalt", "lichen"]).optional().describe("OpticalStudy second ink."),
   eyebrow: z.string().optional().describe("KineticTitle: small label above the words."),

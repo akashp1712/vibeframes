@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { ClipSchema, CompositionSchema } from "../src/harness/composition/schema.ts";
 
 const SAMPLE_PROPS = {
+  ShutterStudy: '{ shot: camera|mechanism|drag|freeze|contact, heading }',
   OpticalStudy: '{ heading, label, eyebrow, pattern: rings|lines|dots, ink: vermilion|cobalt|lichen }',
   KineticTitle: '{ eyebrow, words: string[] }',
   BulletReveal: '{ heading, bullets: string[] }',

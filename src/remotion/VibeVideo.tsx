@@ -5,6 +5,7 @@ import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
 import { Backdrop } from "./blocks/Backdrop";
 import { ThroughLine } from "./blocks/ThroughLine";
+import { ShutterStudy } from "./blocks/ShutterStudy";
 import { OpticalStudy } from "./blocks/OpticalStudy";
 import { KineticTitle } from "./blocks/KineticTitle";
 import { BulletReveal } from "./blocks/BulletReveal";
@@ -28,6 +29,7 @@ import type { Composition } from "@/harness/composition/schema";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const BLOCKS: Record<string, React.ComponentType<any>> = {
+  ShutterStudy,
   OpticalStudy,
   KineticTitle,
   BulletReveal,
@@ -97,7 +99,8 @@ export const VibeVideo: React.FC<{ composition: Composition; palette?: Palette }
   const children: React.ReactNode[] = [];
   clips.forEach((clip, i) => {
     const Block = BLOCKS[clip.block];
-    const transition = i > 0 && !(clip.block === "OpticalStudy" && clips[i - 1].block === "OpticalStudy");
+    const cameraInBlock = clip.block === "OpticalStudy" || clip.block === "ShutterStudy";
+    const transition = i > 0 && !(cameraInBlock && clips[i - 1].block === clip.block);
     if (transition) {
       children.push(
         <TransitionSeries.Transition
@@ -114,7 +117,7 @@ export const VibeVideo: React.FC<{ composition: Composition; palette?: Palette }
         durationInFrames={clip.durationInFrames + (transition ? TRANSITION_FRAMES : 0)}
       >
         {/* palette.accent flows in as the block's accent unless a clip overrides it */}
-        {clip.block === "OpticalStudy" ? <OpticalStudy {...clip.props} total={clip.durationInFrames} /> : <CameraDrift index={i}>
+        {cameraInBlock ? <Block {...clip.props} total={clip.durationInFrames} /> : <CameraDrift index={i}>
           <Block accent={palette.accent} {...clip.props} total={clip.durationInFrames} />
         </CameraDrift>}
       </TransitionSeries.Sequence>,

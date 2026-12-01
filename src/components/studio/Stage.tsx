@@ -1,6 +1,6 @@
 "use client";
 
-import { screenRegistration } from "@/app/studio/[projectId]/actions";
+import { screenShutter } from "@/app/studio/[projectId]/actions";
 import { Player } from "@remotion/player";
 import { VibeVideo } from "@/remotion/VibeVideo";
 import type { Composition } from "@/harness/composition/schema";
@@ -55,7 +55,7 @@ export function Stage({
         ) : (
           <div className="studio-screen-empty">
             <div className="studio-reel"><span /><span /><span /><span /><span /></div>
-            {busy ? "directing your video" : <form action={screenRegistration}><button className="studio-send">Screen the optical study →</button></form>}
+            {busy ? "directing your video" : <form action={screenShutter}><button className="studio-send">Screen Shutter →</button></form>}
           </div>
         )}
       </div>

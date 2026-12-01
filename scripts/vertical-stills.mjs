@@ -8,6 +8,7 @@ import { renderStill, selectComposition } from "@remotion/renderer";
 import { DEFAULT_PALETTE } from "../src/remotion/palettes.ts";
 
 const SAMPLES = {
+  ShutterStudy: { shot: "camera", heading: "Shutter." },
   OpticalStudy: { heading: "The third pattern.", pattern: "rings", ink: "vermilion" },
   KineticTitle: { eyebrow: "STACKTALE", words: ["Queue", "your", "LLM", "jobs"] },
   BulletReveal: { heading: "Why queue jobs", bullets: ["Retries stay cheap", "Timeouts stop hurting", "Cost stays visible"] },

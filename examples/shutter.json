@@ -1,0 +1,56 @@
+{
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "narration": {
+    "audio": "films/shutter/mix.mp3",
+    "captions": []
+  },
+  "clips": [
+    {
+      "id": "shutter-camera",
+      "block": "ShutterStudy",
+      "durationInFrames": 106,
+      "props": {
+        "shot": "camera"
+      },
+      "from": 0
+    },
+    {
+      "id": "shutter-mechanism",
+      "block": "ShutterStudy",
+      "durationInFrames": 73,
+      "props": {
+        "shot": "mechanism"
+      },
+      "from": 106
+    },
+    {
+      "id": "shutter-drag",
+      "block": "ShutterStudy",
+      "durationInFrames": 120,
+      "props": {
+        "shot": "drag"
+      },
+      "from": 179
+    },
+    {
+      "id": "shutter-freeze",
+      "block": "ShutterStudy",
+      "durationInFrames": 137,
+      "props": {
+        "shot": "freeze"
+      },
+      "from": 299
+    },
+    {
+      "id": "shutter-contact",
+      "block": "ShutterStudy",
+      "durationInFrames": 128,
+      "props": {
+        "shot": "contact"
+      },
+      "from": 436
+    }
+  ]
+}

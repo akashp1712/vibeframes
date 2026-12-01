@@ -10,6 +10,7 @@ the playbook for *what* makes a good one.
 
 ## Scene blocks
 
+- **ShutterStudy** — camera mechanism and photographic exposure study. Choose camera, mechanism, drag, freeze or contact via `shot`. Each supports a custom heading. The scored example is examples/shutter.json.
 - **OpticalStudy** — printed interference patterns. Set pattern (rings, lines, dots), ink (vermilion, cobalt, lichen), eyebrow, heading and label. For a print experiment, consecutive studies with different geometry make a continuous film.
 
 - **KineticTitle** — bold opener. `words` (2–4 punchy words), optional `eyebrow`.
