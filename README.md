@@ -324,3 +324,7 @@ Next: richer block palette, audio/narration, in-timeline editing, and deploy
 ## 📄 License
 
 MIT.
+
+### Workflow films
+
+Open [/workflows](/workflows) to see the workflow-film example or [/create](/create) to turn reviewed events into a client handoff. [Workflow film setup and export](docs/workflow-films.md) covers source import, previous-run comparison, local drafts and delivery records.

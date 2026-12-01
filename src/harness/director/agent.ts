@@ -29,8 +29,8 @@ export function createDirectorMode(): AgentControllerMode {
         ...createDirectorTools(),
         ...(process.env.VIBEFRAMES_WEB_SEARCH === "1" ? {
           web_search: HARNESS_CONFIG.defaultModel.startsWith("claude-")
-            ? anthropic.tools.webSearch_20250305({ maxUses: 3 })
-            : openai.tools.webSearch({ searchContextSize: "low" }),
+            ? { type: "provider-defined" as const, id: "anthropic.web_search_20250305", name: "web_search", args: { maxUses: 3 } }
+            : { type: "provider-defined" as const, id: "openai.web_search", name: "web_search", args: { searchContextSize: "low" } },
         } : {}),
       },
       model: directorModel(),
