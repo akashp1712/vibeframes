@@ -16,6 +16,18 @@
 
 ---
 
+## Bring your own footage
+
+With FFmpeg and ffprobe installed, import seconds 2 through 8 of a local recording into a new take. Omit the times to use the whole recording.
+
+```sh
+node scripts/import-footage.mjs recording.mov out/my-cut.json 2 8
+node scripts/vibe.mjs studio out/my-cut.json
+node scripts/render-composition.mjs out/my-cut.json out/
+```
+
+The importer keeps the source audio, prepares a local 30 fps MP4 in `public/imports/`, and writes a new composition. Files in that folder are served by your local studio. A footage shot accepts a heading and a mute setting. Keep its media with the project when moving a cut to another machine.
+
 ## Direct a film from chat
 
 Open this repository in Claude Code, Codex or Grok Build and ask:

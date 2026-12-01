@@ -21,7 +21,7 @@ export function createAddClipTool() {
     inputSchema: z.object({
       block: ClipSchema.shape.block
         .describe(
-          "ShutterStudy = camera, shutter mechanism, exposure photographs and contact sheet. OpticalStudy = moving print layers that demonstrate moiré interference. KineticTitle = bold opener; words fly in one by one. " +
+          "Footage = play an existing locally imported recording by asset filename, with optional heading and mute. ShutterStudy = camera, shutter mechanism, exposure photographs and contact sheet. OpticalStudy = moving print layers that demonstrate moiré interference. KineticTitle = bold opener; words fly in one by one. " +
             "BulletReveal = a heading + 2–4 bullets as numbered cards. " +
             "StatReveal = one big number that counts up, with a label. " +
             "BarChart = animated bars for comparing 2–5 values (bars spring up). " +

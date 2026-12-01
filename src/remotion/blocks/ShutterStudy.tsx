@@ -148,7 +148,8 @@ export function ShutterStudy({ shot = "camera", heading, total }: Props) {
               position: "absolute",
               left: "5%",
               top: vertical ? "17%" : "31%",
-              ...type(vertical ? 155 : 192),
+              ...type(name === "Shutter." ? (vertical ? 155 : 192) : Math.min(vertical ? 155 : 192, (vertical ? 800 : 760) / Math.max(1, name.length * 0.72))),
+              maxWidth: vertical ? "90%" : "46%",
               transform: `translateX(${(1 - ease(t * 3)) * -36}px)`,
             }}
           >

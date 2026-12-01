@@ -5,6 +5,7 @@ import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
 import { Backdrop } from "./blocks/Backdrop";
 import { ThroughLine } from "./blocks/ThroughLine";
+import { Footage } from "./blocks/Footage";
 import { ShutterStudy } from "./blocks/ShutterStudy";
 import { OpticalStudy } from "./blocks/OpticalStudy";
 import { KineticTitle } from "./blocks/KineticTitle";
@@ -29,6 +30,7 @@ import type { Composition } from "@/harness/composition/schema";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const BLOCKS: Record<string, React.ComponentType<any>> = {
+  Footage,
   ShutterStudy,
   OpticalStudy,
   KineticTitle,
@@ -99,8 +101,8 @@ export const VibeVideo: React.FC<{ composition: Composition; palette?: Palette }
   const children: React.ReactNode[] = [];
   clips.forEach((clip, i) => {
     const Block = BLOCKS[clip.block];
-    const cameraInBlock = clip.block === "OpticalStudy" || clip.block === "ShutterStudy";
-    const transition = i > 0 && !(cameraInBlock && clips[i - 1].block === clip.block);
+    const cameraInBlock = clip.block === "Footage" || clip.block === "OpticalStudy" || clip.block === "ShutterStudy";
+    const transition = i > 0 && clip.block !== "Footage" && clips[i - 1].block !== "Footage" && !(cameraInBlock && clips[i - 1].block === clip.block);
     if (transition) {
       children.push(
         <TransitionSeries.Transition

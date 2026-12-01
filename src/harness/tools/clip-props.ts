@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 export const ClipPropsSchema = z.object({
+  asset: z.string().regex(/^[a-f0-9]{64}\.mp4$/).optional().describe("Existing imported footage filename. Reuse the filename from get-composition."),
+  muted: z.boolean().optional().describe("Mute the source audio in a Footage shot."),
   accent: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)

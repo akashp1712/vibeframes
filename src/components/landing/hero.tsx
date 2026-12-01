@@ -1,113 +1,123 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
+import { useFormStatus } from "react-dom";
 import { Player } from "@remotion/player";
-import { ArrowRight, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { ShimmerButton } from "@/components/ui/shimmer-button";
-import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
+import { ArrowRight, Play } from "lucide-react";
 import { VibeVideo } from "@/remotion/VibeVideo";
-import { SAMPLE_COMPOSITION, SAMPLE_FRAMES } from "@/remotion/sample";
+import { CompositionSchema } from "@/harness/composition/schema";
+import { reviseClip, totalFrames } from "@/harness/composition/mutations";
+import { remixShutter } from "@/app/studio/[projectId]/actions";
+import shutter from "../../../examples/shutter.json";
 
+const film = CompositionSchema.parse(shutter);
+
+function OpenTake() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      disabled={pending}
+      className="inline-flex items-center gap-3 rounded-full bg-stone-900 px-5 py-3 text-sm font-semibold text-white disabled:opacity-60"
+    >
+      {pending ? "Opening studio…" : "Open my cut"} <ArrowRight size={15} />
+    </button>
+  );
+}
 
 export function Hero() {
+  const [playing, setPlaying] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState("Shutter.");
+  const cut = reviseClip(film, "shutter-camera", { heading: title.trim() || "Shutter." });
   return (
-    <section className="flex flex-1 flex-col items-center justify-center px-4 w-full">
-
-      <div className="flex max-w-2xl flex-col items-center gap-4 pt-12 pb-6 text-center">
-        <div className="flex items-center gap-2 rounded-full border border-orange-200/70 bg-orange-50/60 px-3.5 py-1 shadow-3xs">
-          <Sparkles className="size-3 text-orange-700 animate-pulse" />
-          <AnimatedShinyText className="text-xs font-semibold text-slate-700">
-            alpha · chat-first video editor
-          </AnimatedShinyText>
-        </div>
-
-        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl text-slate-900 leading-tight">
-          Compose videos
+    <section className="mx-auto w-full max-w-6xl px-5 pb-14 pt-10 sm:px-8 sm:pt-20">
+      <div className="mb-8 grid items-end gap-4 md:grid-cols-[3fr_2fr]">
+        <h1 className="text-balance font-serif text-5xl leading-[.98] tracking-[-.06em] text-stone-950 sm:text-7xl">
+          A film studio
           <br />
-          <span className="bg-gradient-to-r from-stone-900 via-stone-800 to-orange-700 bg-clip-text text-transparent">
-            through conversation.
-          </span>
+          you can direct.
         </h1>
-
-        <p className="max-w-lg text-sm sm:text-base leading-relaxed text-slate-600 font-sans">
-          You describe what you want. The agent reasons, calls tools, and builds a{" "}
-          <a
-            href="https://www.remotion.dev"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-stone-900 hover:text-stone-700 underline decoration-orange-300 hover:decoration-orange-500 decoration-2 underline-offset-2 transition-all"
-          >
-            Remotion
-          </a>{" "}
-          composition — scene by scene — while you watch in real time.
+        <p className="max-w-sm pb-1 text-base leading-relaxed text-stone-600">
+          Make motion films through conversation. Start with a working cut, bring your brand
+          references, and render locally.
         </p>
-
-        <div className="flex items-center gap-3 pt-1">
-          <Link href="/studio">
-            <ShimmerButton
-              shimmerColor="#ffffff"
-              shimmerSize="0.05em"
-              background="var(--color-primary)"
-              borderRadius="8px"
-              className="px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-sm"
-            >
-              Open Studio
-              <ArrowRight className="ml-1.5 size-4" />
-            </ShimmerButton>
-          </Link>
-          <Button
-            variant="outline"
-            size="lg"
-            nativeButton={false}
-            render={<a href="#engineering" />}
+      </div>
+      <div className="relative aspect-video overflow-hidden rounded-lg bg-stone-950 text-white">
+        {playing || editing ? (
+          <Player
+            key={editing ? "edit" : "watch"}
+            component={VibeVideo}
+            inputProps={{ composition: cut }}
+            durationInFrames={totalFrames(cut)}
+            fps={cut.fps}
+            compositionWidth={cut.width}
+            compositionHeight={cut.height}
+            controls
+            autoPlay={playing && !editing}
+            clickToPlay
+            doubleClickToFullscreen
+            style={{ width: "100%", height: "100%" }}
+          />
+        ) : (
+          <button
+            type="button"
+            aria-label="Play Shutter with sound"
+            onClick={() => setPlaying(true)}
+            className="absolute inset-0 flex h-full w-full items-end bg-cover bg-center text-left"
+            style={{
+              backgroundImage:
+                "linear-gradient(0deg,rgba(4,6,8,.77),transparent 64%),url('/films/shutter/street.webp')",
+            }}
           >
-            See the engineering
-          </Button>
-        </div>
+            <span className="flex w-full items-end justify-between p-5 md:p-10">
+              <span>
+                <span className="block text-xs font-semibold uppercase tracking-[.17em]">
+                  Featured film
+                </span>
+                <span className="block font-serif text-5xl tracking-tight md:text-8xl">
+                  Shutter.
+                </span>
+              </span>
+              <span className="flex items-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-medium text-black">
+                <Play size={15} fill="currentColor" /> Play film
+              </span>
+            </span>
+          </button>
+        )}
       </div>
-
-      {/* Premium macOS Browser Window Promo Showcase */}
-      <div className="relative w-full max-w-4xl rounded-2xl border border-stone-200/80 bg-white/40 p-2 shadow-[0_30px_60px_-15px_rgba(28,25,23,0.06),0_1px_3px_rgba(28,25,23,0.02)] backdrop-blur-xs mb-24 transition-all duration-300 hover:shadow-[0_40px_80px_-20px_rgba(28,25,23,0.08)]">
-        <div className="relative flex flex-col h-full w-full overflow-hidden rounded-xl border border-stone-200 bg-stone-50">
-          
-          {/* Mock Window Top Bar */}
-          <div className="flex h-11 items-center justify-between border-b border-stone-200/80 bg-stone-100/50 px-4 select-none">
-            {/* Traffic Lights */}
-            <div className="flex items-center gap-1.5">
-              <div className="size-3 rounded-full bg-stone-300/80 border border-stone-400/20" />
-              <div className="size-3 rounded-full bg-stone-300/80 border border-stone-400/20" />
-              <div className="size-3 rounded-full bg-stone-300/80 border border-stone-400/20" />
-            </div>
-            {/* File Path Title */}
-            <div className="flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-3 py-1 font-mono text-[10px] text-stone-500 shadow-3xs">
-              <span className="text-stone-300">~/vibeframes/</span>
-              <span className="font-semibold text-stone-700">composition.tsx</span>
-            </div>
-            {/* Engine Badge */}
-            <div className="flex items-center gap-1 text-[10px] font-semibold text-stone-500 uppercase tracking-wider">
-              <span className="size-1.5 rounded-full bg-emerald-700 animate-pulse" />
-              Remotion
-            </div>
-          </div>
-
-          {/* Video Container — live Remotion preview of a sample composition */}
-          <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#09090b]">
-            <Player
-              component={VibeVideo}
-              inputProps={{ composition: SAMPLE_COMPOSITION }}
-              durationInFrames={SAMPLE_FRAMES}
-              fps={SAMPLE_COMPOSITION.fps}
-              compositionWidth={SAMPLE_COMPOSITION.width}
-              compositionHeight={SAMPLE_COMPOSITION.height}
-              style={{ width: "100%", height: "100%" }}
-              autoPlay
-              loop
-              controls
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-stone-300 pb-5">
+        <div>
+          <strong className="text-base">Shutter</strong>
+          <p className="text-sm text-stone-600">19 seconds · Five shots · Local Kokoro narration</p>
+        </div>
+        <button
+          type="button"
+          aria-expanded={editing}
+          onClick={() => {
+            setEditing(!editing);
+            setPlaying(false);
+          }}
+          className="rounded-full border border-stone-400 px-5 py-2.5 text-sm font-medium"
+        >
+          {editing ? "Close remix" : "Remix this film"}
+        </button>
+      </div>
+      {editing && (
+        <form action={remixShutter} className="mt-4 flex flex-wrap items-end gap-3">
+          <label className="grid min-w-48 flex-1 gap-1 text-sm font-medium">
+            Opening title
+            <input
+              name="heading"
+              required
+              maxLength={40}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="rounded-md border border-stone-400 bg-white px-3 py-2.5"
             />
-          </div>
-        </div>
-      </div>
+          </label>
+          <OpenTake />
+        </form>
+      )}
     </section>
   );
 }
