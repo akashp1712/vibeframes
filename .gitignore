@@ -47,3 +47,7 @@ experiments/**/.next/
 
 # fetched third-party skill packs (scripts/skill-packs-sync.mjs)
 .skill-packs/
+
+# generated narration audio
+public/narration/
+out/

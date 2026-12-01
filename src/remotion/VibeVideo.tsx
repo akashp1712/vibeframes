@@ -1,4 +1,5 @@
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
+import { Captions } from "./Captions";
 import { TransitionSeries, springTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
@@ -123,6 +124,8 @@ export const VibeVideo: React.FC<{ composition: Composition; palette?: Palette }
         <Backdrop hue={palette.hue} />
         <ThroughLine accent={palette.accent} durationInFrames={totalFrames} />
         <TransitionSeries>{children}</TransitionSeries>
+        {composition.narration && <Audio src={staticFile(composition.narration.audio)} />}
+        {composition.narration && <Captions captions={composition.narration.captions} />}
       </AbsoluteFill>
     </PaletteProvider>
   );

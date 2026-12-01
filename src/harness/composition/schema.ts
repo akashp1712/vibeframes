@@ -38,6 +38,13 @@ export const DeliverySchema = z.object({
 });
 export type Delivery = z.infer<typeof DeliverySchema>;
 
+/** Voice-over: an audio file under public/ plus word-chunk captions (frames). Built by scripts/make-narrated-short.mjs. */
+export const NarrationSchema = z.object({
+  audio: z.string(),
+  captions: z.array(z.object({ text: z.string(), from: z.number().int(), to: z.number().int() })),
+});
+export type Narration = z.infer<typeof NarrationSchema>;
+
 export const CompositionSchema = z.object({
   fps: z.number().int().default(30),
   width: z.number().int().default(1920),
@@ -45,5 +52,6 @@ export const CompositionSchema = z.object({
   clips: z.array(ClipSchema).default([]),
   /** Set by the set-delivery tool: where the video will be published. Drives frame size and post-production. */
   delivery: DeliverySchema.optional(),
+  narration: NarrationSchema.optional(),
 });
 export type Composition = z.infer<typeof CompositionSchema>;
