@@ -20,7 +20,7 @@ const FPS = 30;
 const REUSE = process.env.REUSE_VOICE === "1"; // reuse narration.json from a previous run (chunked renders)
 
 // 1. voice (free edge-tts via content-studio's own code)
-if (!REUSE) execFileSync(process.env.PYTHON ?? "python3", ["scripts/studio_narrate.py", "--voice", spec.voice ?? "andrew", "--out", work], {
+if (!REUSE) execFileSync(process.env.PYTHON ?? "python3", ["scripts/studio_narrate.py", "--voice", spec.voice ?? "andrew", "--engine", process.env.NARRATION_ENGINE ?? spec.engine ?? "edge", "--out", work], {
   input: JSON.stringify(spec.scenes.map((s) => s.say)),
   env: process.env,
   stdio: ["pipe", "inherit", "inherit"],

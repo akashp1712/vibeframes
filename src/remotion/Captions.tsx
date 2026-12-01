@@ -8,7 +8,7 @@ export const Captions: React.FC<{ captions: { text: string; from: number; to: nu
   const cur = captions.find((c) => frame >= c.from && frame < c.to);
   if (!cur) return null;
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: vertical ? height * 0.24 : height * 0.1 }}>
+    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: vertical ? height * 0.1 : height * 0.1 }}>
       <div
         style={{
           maxWidth: "88%",
