@@ -55,3 +55,13 @@ Sample audio was a placeholder sine bed, so the loudness result only proves the 
 - CodeReveal: card width capped to the frame (was cut off on the left).
 - `scripts/vertical-stills.mjs`: one still per block at 1080x1920 for a visual check (~15 s for all 14).
 Checked by eye (all 14 stills at frame 62 of 90): the three above now fit. Rough but uncut: SplitCompare (panels sit off-centre with a hard divider line), DeviceMockup (small), BarChart (small). Those are left for a design pass.
+
+## Slice 6: narration and captions (free voices via content-studio)
+Adapter, not a port. `scripts/studio_narrate.py` imports content-studio's own `reelkit.tts.synth` (default provider edge-tts) unchanged, via `STUDIO_DIR`, and refuses any paid provider.
+- `src/harness/narration/captions.ts`: `planNarration` turns word timings into scene lengths (speech + 0.5 s, min 2 s) and 3-word caption chunks in frames. 3 tests.
+- `composition.narration` (optional): audio file under `public/` plus captions. `src/remotion/Captions.tsx` draws them in the lower third; `VibeVideo` plays the audio.
+- `scripts/make-narrated-short.mjs`: script.json -> voice -> timing -> Remotion -> ffmpeg-skill. Example: `examples/queue-llm-jobs.script.json`.
+  `STUDIO_DIR=~/content-studio PYTHON=<content-studio venv python> tsx scripts/make-narrated-short.mjs examples/queue-llm-jobs.script.json out/`
+  Slow machine: `FRAME_RANGE=0-89` (then `REUSE_VOICE=1` for later ranges) renders parts; join with ffmpeg concat.
+Verified: real edge-tts voice, 3 scenes, 9.5 s, rendered with the fixed vertical layouts (half scale, in 3 chunks), post-production 11/12 PASS, 1 WARN (no subtitle track; captions are burned in), -14.3 LUFS. Looked at 3 frames.
+Not verified / caveats: Kokoro (StackTale's brand voice) is not wired, only edge voices. content-studio's own docs say edge-tts is "testing only: terms do not clearly allow commercial use", so do not use it for monetised channels without his call. Captions sit close to the last title word / bottom flow node on some frames (overlap seen in the sample). No background music. Audio is mono TTS upmixed.

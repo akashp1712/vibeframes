@@ -1,0 +1,10 @@
+{
+  "name": "queue-llm-jobs",
+  "platform": "shorts",
+  "voice": "andrew",
+  "scenes": [
+    { "say": "Stop retrying LLM calls in the request path.", "block": "KineticTitle", "props": { "eyebrow": "STACKTALE", "words": ["Queue", "your", "LLM", "jobs"] } },
+    { "say": "Put them in a queue, and let a worker retry with a budget.", "block": "FlowDiagram", "props": { "heading": "The flow", "nodes": ["Request", "Queue", "Worker", "Result"] } },
+    { "say": "Three times fewer timeouts. Follow for more.", "block": "StatReveal", "props": { "value": 3, "suffix": "x", "label": "fewer timeouts" } }
+  ]
+}
