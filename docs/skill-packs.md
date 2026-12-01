@@ -48,3 +48,10 @@ Not verified: the Director actually calling `set-delivery` from a live chat (nee
 `tsx scripts/render-composition.mjs examples/queue-llm-jobs.short.json out/` renders with Remotion, then post-produces with ffmpeg-skill.
 Ran on a 1-core sandbox at scale 0.5 in chunks, then post-production for real (11/12 checks PASS, loudness -14 LUFS). The script itself (one-shot render) was not run end to end there; Remotion crashed once on a full-length single render on that machine, so run it on your Mac.
 Sample audio was a placeholder sine bed, so the loudness result only proves the pipeline. Visual finding: text and diagram blocks clip at 1080x1920 (see slice 2 notes).
+
+## Slice 5: vertical layouts
+- KineticTitle: one word per line, larger, inside 92% width on vertical frames (was clipping at the edge).
+- FlowDiagram: nodes stack top to bottom with vertical connectors and pulse on vertical frames (was clipped).
+- CodeReveal: card width capped to the frame (was cut off on the left).
+- `scripts/vertical-stills.mjs`: one still per block at 1080x1920 for a visual check (~15 s for all 14).
+Checked by eye (all 14 stills at frame 62 of 90): the three above now fit. Rough but uncut: SplitCompare (panels sit off-centre with a hard divider line), DeviceMockup (small), BarChart (small). Those are left for a design pass.
