@@ -15,15 +15,39 @@ type Point = [number, number, number];
 
 // Cross sections of one twisted ring. Render back to front, with a separate bevel
 // highlight and contact shadow on every plate. The same function handles seeking.
-function sculpture(ctx: CanvasRenderingContext2D, phase: OffsetShot, p: number, ink: string) {
+export function sculpture(
+  ctx: CanvasRenderingContext2D,
+  phase: OffsetShot,
+  p: number,
+  ink: string,
+  view?: { spin: number; tilt: number },
+) {
   const macro = phase === "detail",
     fan = phase === "fan",
     end = phase === "signature";
   const open = fan ? 0.035 + 0.64 * smooth((p - 0.04) / 0.93) : 1;
   const t = fan ? 0.3 + p * 0.6 : macro ? 0.9 + p * 0.65 : end ? 2.4 + p * 0.45 : 1.55 + p * 0.85;
-  const yaw = fan ? -0.72 + p * 0.67 : macro ? 0.26 - 0.5 * p : 0.28 * cos(t * 3);
-  const pitch = fan ? -0.6 - 0.55 * p : macro ? -0.83 : -0.62 + 0.36 * cos(t * 3);
-  const roll = fan ? -0.26 - 0.3 * p : macro ? -0.75 + p * 0.7 : -0.38 + t * 0.44;
+  const yaw = view
+    ? 0.3 * cos(view.spin) + view.tilt
+    : fan
+      ? -0.72 + p * 0.67
+      : macro
+        ? 0.26 - 0.5 * p
+        : 0.28 * cos(t * 3);
+  const pitch = view
+    ? -0.54 + 0.21 * sin(view.spin * 2)
+    : fan
+      ? -0.6 - 0.55 * p
+      : macro
+        ? -0.83
+        : -0.62 + 0.36 * cos(t * 3);
+  const roll = view
+    ? -0.18 + 0.38 * sin(view.spin)
+    : fan
+      ? -0.26 - 0.3 * p
+      : macro
+        ? -0.75 + p * 0.7
+        : -0.38 + t * 0.44;
   const twist = fan ? 1.8 * smooth(p) : 1;
   const rotate = (x: number, y: number, z: number): Point => {
     const a = cos(yaw) * x + sin(yaw) * z,
@@ -40,8 +64,12 @@ function sculpture(ctx: CanvasRenderingContext2D, phase: OffsetShot, p: number, 
     "rgb(" + rgb.map((v) => Math.round(v * gain + light)).join(",") + ")";
   const plates = Array.from({ length: 108 }, (_, i) => {
     const u = i / 108,
-      a = fan ? PI * 0.5 + (u - 0.5) * 2 * PI * open : u * PI * 2 + t * 0.42;
-    const b = fan ? (u - 0.5) * PI * twist + 0.22 : a * 1.5 - t * 2.7;
+      a = fan
+        ? PI * 0.5 + (u - 0.5) * 2 * PI * open
+        : u * PI * 2 + (view ? 0.17 * cos(view.spin) : t * 0.42);
+    const b = fan
+      ? (u - 0.5) * PI * twist + 0.22
+      : a * 1.5 - (view ? view.spin * 2 + 0.5 : t * 2.7);
     const r = fan ? 0.62 : 0.59;
     const center = rotate(r * cos(a), r * sin(a) - (fan ? 0.55 * (1 - smooth(p)) : 0), 0);
     const right = rotate(cos(a) * cos(b), sin(a) * cos(b), sin(b));

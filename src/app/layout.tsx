@@ -11,8 +11,9 @@ const geistSans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "VibeFrames — Make your automation visible",
-  description: "Turn a reviewed workflow run into a clear, editable motion film for your clients.",
+  title: "VibeFrames — Motion design studio",
+  description: "Direct, edit and render motion films with your brand and your choice of model.",
+  icons: { icon: "/vibe.svg" },
 };
 
 export default function RootLayout({

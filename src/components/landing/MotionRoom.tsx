@@ -1,15 +1,7 @@
 "use client";
 
 import { Player, Thumbnail, type PlayerRef } from "@remotion/player";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Play,
-  RotateCcw,
-  Check,
-  SlidersHorizontal,
-  Film,
-} from "lucide-react";
+import { ArrowRight, Play, RotateCcw, Check, SlidersHorizontal, Film } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { openOffset } from "@/app/studio/[projectId]/actions";
@@ -28,7 +20,7 @@ const shotAt = (frame: number) =>
     sample.clips.findLastIndex((clip) => clip.from <= frame),
   );
 const lenses = ["Stack", "Detail", "Orbit", "Signature"];
-const inks = [
+export const inks = [
   ["Vermilion", "#ff4316"],
   ["Cobalt", "#264fe5"],
   ["Jade", "#139778"],
@@ -49,7 +41,7 @@ function Continue() {
   );
 }
 
-export function MotionRoom() {
+export function MotionRoom({ selection }: { selection: { color: string; version: number } }) {
   const [shutter, setShutter] = useState(false);
   const [shot, setShot] = useState(2);
   const [ink, setInk] = useState(inks[0][1]);
@@ -90,6 +82,15 @@ export function MotionRoom() {
     player.current?.seekTo(sample.clips[i].from + 50);
     setShot(i);
   };
+  useEffect(() => {
+    if (!selection.version) return;
+    const id = requestAnimationFrame(() => {
+      setInk(selection.color);
+      setShutter(false);
+      seek(2);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [selection]);
   const playOriginal = async () => {
     const video = film.current;
     if (!video) return;
@@ -111,11 +112,14 @@ export function MotionRoom() {
     }
   };
   return (
-    <div className="motion-room">
+    <section className="motion-room wrap" id="films" aria-labelledby="film-title">
+      <div className="section-line">
+        <span>02</span> Interactive films
+      </div>
       <div className="room-heading">
-        <h1>
-          Motion <em>studio.</em>
-        </h1>
+        <h2 className="display" id="film-title">
+          Make it <em>yours.</em>
+        </h2>
         <nav aria-label="Featured films">
           <button
             aria-pressed={!shutter}
@@ -335,9 +339,6 @@ export function MotionRoom() {
           </form>
         </div>
       )}
-      <a className="room-next" href="#local">
-        Direct with Claude Code or Codex <ArrowUpRight size={15} />
-      </a>
-    </div>
+    </section>
   );
 }

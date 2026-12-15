@@ -24,12 +24,9 @@ export async function POST(req: Request) {
   }
   const { id, dir } = await createTake();
   try {
+    const { bundle } = await import("@remotion/bundler");
     const { renderMedia, selectComposition } = await import("@remotion/renderer");
-    const serveUrl =
-      process.env.VF_STUDIO_BUNDLE ||
-      (await (
-        await import("@remotion/bundler")
-      ).bundle({ entryPoint: resolve("src/remotion/index.ts") }));
+    const serveUrl = await bundle({ entryPoint: resolve("src/remotion/index.ts") });
     const inputProps = { composition, palette: context.palette };
     const browserExecutable = process.env.CHROME_PATH;
     const comp = await selectComposition({

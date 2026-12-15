@@ -14,7 +14,6 @@ const eslintConfig = defineConfig([
     "out/**",
     ".skill-packs/**",
     "build/**",
-    "dist/**",
     "next-env.d.ts",
   ]),
   eslintConfigPrettier,
