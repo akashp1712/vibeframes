@@ -270,3 +270,66 @@
     height: 32px;
   }
 }
+
+.room-stage {
+  position: relative;
+}
+.room-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.room-poster {
+  position: absolute;
+  inset: 0;
+  text-align: left;
+  border-radius: inherit;
+}
+.room-poster:focus-visible {
+  outline-offset: -4px;
+}
+.room-poster span {
+  position: absolute;
+  left: 5.5%;
+  top: 64%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 17px;
+  border-radius: 30px;
+  background: #1b1b19;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 520;
+  box-shadow: 0 2px 4px #15141112;
+}
+.room-poster:hover span {
+  background: #343430;
+}
+.room-poster time {
+  font: 12px var(--font-geist-mono);
+  color: #d0d0ca;
+  border-left: 1px solid #555550;
+  padding-left: 10px;
+}
+.room-warning {
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.room-warning a {
+  text-decoration: underline;
+}
+@media (max-width: 900px) {
+  .room-poster span {
+    font-size: 12px;
+    gap: 6px;
+    padding: 7px 12px;
+  }
+  .room-poster time {
+    font-size: 10px;
+    padding-left: 7px;
+  }
+  .room-poster svg {
+    width: 11px;
+  }
+}

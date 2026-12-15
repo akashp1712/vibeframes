@@ -8,6 +8,17 @@ import { hashVideo, inspect } from "../src/quality/inspect";
 import { decide } from "../src/quality/policy";
 
 async function main() {
+  const offset = JSON.parse(await readFile("examples/offset.json", "utf8"));
+  for (const [movie, width, height] of [
+    ["film.mp4", 1920, 1080],
+    ["mobile.mp4", 1280, 720],
+  ] as const) {
+    const file = join("public", "films", "offset", movie);
+    const proof = await inspect({ ...offset, width, height }, file);
+    assert.deepEqual(proof.blockers, [], file + " failed technical inspection");
+    assert.ok(proof.audio, file + " is missing its score");
+    console.log(file, proof.frames, "frames", proof.audio.lufs, "LUFS");
+  }
   const dir = await mkdtemp(join(tmpdir(), "vf-smoke-"));
   try {
     const source = {

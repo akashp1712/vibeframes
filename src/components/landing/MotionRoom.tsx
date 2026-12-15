@@ -1,7 +1,15 @@
 "use client";
 
 import { Player, Thumbnail, type PlayerRef } from "@remotion/player";
-import { ArrowRight, ArrowUpRight, Play, RotateCcw, Check } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Play,
+  RotateCcw,
+  Check,
+  SlidersHorizontal,
+  Film,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { openOffset } from "@/app/studio/[projectId]/actions";
@@ -14,6 +22,11 @@ import offset from "../../../examples/offset.json";
 import "./motion-room.css";
 
 const sample = CompositionSchema.parse(offset);
+const shotAt = (frame: number) =>
+  Math.max(
+    0,
+    sample.clips.findLastIndex((clip) => clip.from <= frame),
+  );
 const lenses = ["Stack", "Detail", "Orbit", "Signature"];
 const inks = [
   ["Vermilion", "#ff4316"],
@@ -43,6 +56,10 @@ export function MotionRoom() {
   const [size, setSize] = useState(0);
   const [titles, setTitles] = useState(offset.clips.map((s) => s.props.heading));
   const player = useRef<PlayerRef>(null);
+  const film = useRef<HTMLVideoElement>(null);
+  const [original, setOriginal] = useState(true);
+  const [started, setStarted] = useState(false);
+  const [playbackError, setPlaybackError] = useState(false);
   const [, width, height] = sizes[size];
   const inputProps = useMemo(
     () => ({
@@ -61,15 +78,37 @@ export function MotionRoom() {
   useEffect(() => {
     const current = player.current;
     if (!current) return;
-    const update = ({ detail }: { detail: { frame: number } }) =>
-      setShot(Math.min(3, Math.floor(detail.frame / 90)));
+    const update = ({ detail }: { detail: { frame: number } }) => setShot(shotAt(detail.frame));
     current.addEventListener("frameupdate", update);
     return () => current.removeEventListener("frameupdate", update);
-  }, [shutter]);
+  }, [shutter, original]);
   const seek = (i: number) => {
+    film.current?.pause();
+    setOriginal(false);
+    setStarted(false);
     player.current?.pause();
     player.current?.seekTo(sample.clips[i].from + 50);
     setShot(i);
+  };
+  const playOriginal = async () => {
+    const video = film.current;
+    if (!video) return;
+    player.current?.pause();
+    setOriginal(true);
+    setShot(0);
+    setStarted(true);
+    setPlaybackError(false);
+    video.currentTime = 0;
+    try {
+      await video.play();
+      if (!video.paused) video.focus({ preventScroll: true });
+    } catch (error) {
+      // Switching to an edit while the movie buffers also cancels play().
+      if (video !== film.current || (error instanceof DOMException && error.name === "AbortError"))
+        return;
+      setPlaybackError(true);
+      seek(0);
+    }
   };
   return (
     <div className="motion-room">
@@ -81,13 +120,21 @@ export function MotionRoom() {
           <button
             aria-pressed={!shutter}
             onClick={() => {
-              setShutter(false);
-              setShot(2);
+              if (shutter) {
+                setShutter(false);
+                if (original) setShot(2);
+              }
             }}
           >
             Offset
           </button>
-          <button aria-pressed={shutter} onClick={() => setShutter(true)}>
+          <button
+            aria-pressed={shutter}
+            onClick={() => {
+              setStarted(false);
+              setShutter(true);
+            }}
+          >
             Shutter
           </button>
         </nav>
@@ -98,34 +145,87 @@ export function MotionRoom() {
         <div className="room-work">
           <div className="room-film">
             <div className="room-stage">
-              <Player
-                ref={player}
-                initialFrame={230}
-                component={VibeVideo}
-                inputProps={inputProps}
-                compositionWidth={width}
-                compositionHeight={height}
-                fps={sample.fps}
-                durationInFrames={360}
-                style={{ height: "100%", width: "100%" }}
-                clickToPlay
-                doubleClickToFullscreen
-                controls
-                showVolumeControls
-                hideControlsWhenPointerDoesntMove
-              />
-            </div>
-            <div className="room-play">
-              <button
-                onClick={() => {
-                  player.current?.seekTo(0);
-                  player.current?.play();
+              <video
+                ref={film}
+                hidden={!original}
+                aria-label="Offset, a 12-second motion study with an instrumental score"
+                poster="/films/offset/poster.webp"
+                preload="none"
+                playsInline
+                controls={started}
+                onTimeUpdate={(event) => {
+                  if (original && started)
+                    setShot(shotAt(Math.floor(event.currentTarget.currentTime * sample.fps)));
                 }}
               >
-                <Play size={13} fill="currentColor" /> Play from start
-              </button>
-              <span>00:12　/　30 fps　/　Stereo</span>
+                <source
+                  media="(max-width: 760px)"
+                  src="/films/offset/mobile.mp4"
+                  type="video/mp4"
+                />
+                <source src="/films/offset/film.mp4" type="video/mp4" />
+              </video>
+              {original && !started && (
+                <button
+                  className="room-poster"
+                  aria-label="Play Offset with sound"
+                  onClick={playOriginal}
+                >
+                  <span>
+                    <Play size={14} fill="currentColor" /> Play film{" "}
+                    <time dateTime="PT12S">0:12</time>
+                  </span>
+                </button>
+              )}
+              {!original && (
+                <Player
+                  ref={player}
+                  initialFrame={sample.clips[shot].from + 50}
+                  component={VibeVideo}
+                  inputProps={inputProps}
+                  compositionWidth={width}
+                  compositionHeight={height}
+                  fps={sample.fps}
+                  durationInFrames={360}
+                  style={{ height: "100%", width: "100%" }}
+                  clickToPlay
+                  doubleClickToFullscreen
+                  controls
+                  showVolumeControls
+                  hideControlsWhenPointerDoesntMove
+                />
+              )}
             </div>
+            <div className="room-play">
+              {original ? (
+                <>
+                  <button onClick={() => seek(shot)}>
+                    <SlidersHorizontal size={14} /> Edit this shot
+                  </button>
+                  <span>Original　/　30 fps　/　Stereo</span>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={() => {
+                      player.current?.seekTo(0);
+                      player.current?.play();
+                    }}
+                  >
+                    <Play size={13} fill="currentColor" /> Play my cut
+                  </button>
+                  <button onClick={playOriginal}>
+                    <Film size={14} /> Watch original
+                  </button>
+                </>
+              )}
+            </div>
+            {playbackError && (
+              <p role="status" className="room-warning">
+                The film could not load. Play the live preview or{" "}
+                <a href="/films/offset/film.mp4">open the MP4</a>.
+              </p>
+            )}
             <nav className="room-strip" aria-label="Select shot">
               {inputProps.composition.clips.map((c, i) => (
                 <button key={c.id} onClick={() => seek(i)} aria-pressed={shot === i}>
@@ -162,7 +262,12 @@ export function MotionRoom() {
                   setInk(inks[0][1]);
                   setSize(0);
                   setTitles(offset.clips.map((s) => s.props.heading));
-                  seek(2);
+                  film.current?.pause();
+                  film.current?.load();
+                  setOriginal(true);
+                  setStarted(false);
+                  setPlaybackError(false);
+                  setShot(2);
                 }}
               >
                 <RotateCcw size={15} />
@@ -170,8 +275,7 @@ export function MotionRoom() {
             </div>
             <h2>Offset</h2>
             <p>
-              One stack of 108 plates unfolds into a loop. Change the type, ink and frame as it
-              plays.
+              Watch 108 plates unfold into a loop. Pick a shot to change the type, ink or frame.
             </p>
             <label>
               Shot {shot + 1} · {lenses[shot]}
@@ -195,7 +299,10 @@ export function MotionRoom() {
                     title={name}
                     aria-pressed={ink === color}
                     style={{ background: color }}
-                    onClick={() => setInk(color)}
+                    onClick={() => {
+                      seek(shot);
+                      setInk(color);
+                    }}
                   >
                     {ink === color && <Check size={14} />}
                   </button>

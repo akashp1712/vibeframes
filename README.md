@@ -15,7 +15,7 @@ Direct motion films in a local studio. Start from an editable study or use the D
 
 ## Screen your first cut
 
-Install Node 22.18+, pnpm, FFmpeg and ffprobe. Run `pnpm install` and `pnpm dev`, then open [the studio home page](http://localhost:3000). Select a shot in **Offset**, change its heading or ink, choose a frame size and open the cut. You can preview and render this study without a model key.
+Install Node 22.18+, pnpm, FFmpeg and ffprobe. Run `pnpm install` and `pnpm dev`, then open [the studio home page](http://localhost:3000). Press **Play film** to watch the rendered Offset study with sound. Pick a shot, change its heading or ink, choose a frame size and open the cut. **Watch original** replays the film while keeping your edits. You can preview and render this study without a model key.
 
 Choose **Render for review** to screen the actual MP4. Every shot and each of direction, design, clarity, motion and sound must score at least **98/100** with no open issues. The automated checks leave the creative score blank for the playback reviewer. See [review and CLI instructions](docs/motion-review.md) for the grading rubric, evidence and release rules.
 
