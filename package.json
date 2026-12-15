@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "direct": "node scripts/direct.mjs",
+    "desktop": "node scripts/desktop.mjs",
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",

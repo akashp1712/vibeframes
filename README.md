@@ -19,6 +19,19 @@ Install Node 22.18+, pnpm, FFmpeg and ffprobe. Run `pnpm install` and `pnpm dev`
 
 Choose **Render for review** to screen the actual MP4. Every shot and each of direction, design, clarity, motion and sound must score at least **98/100** with no open issues. The automated checks leave the creative score blank for the playback reviewer. See [review and CLI instructions](docs/motion-review.md) for the grading rubric, evidence and release rules.
 
+## Open the Studio app
+
+After installing dependencies, run `pnpm desktop`. The launcher builds the app on first use, binds Next.js to 127.0.0.1 and opens a dedicated Chromium app window. Set `CHROME_PATH` to your browser executable if needed. Use `pnpm desktop --rebuild` after pulling changes, or `pnpm desktop --server-only` for a normal browser window. The default port is 3188. Set `VIBEFRAMES_PORT` to change it. This is a source launcher. Keep it on a trusted local machine.
+
+1. Open **Brief**, choose **Try Evercall**, then **Preview storyboard**. Scrub the proposal, compare **Before** and **After**, and apply or discard. Without a key, write four short lines to build a scored 12-second Offset cut. With a model, write a freeform brief for the four titles.
+2. Open **Brand** to set a wordmark, ink, voice, creative direction, exclusions and up to three images. **Save preset** stores the kit in this browser, excluding the brief. **Apply to film** changes the supported visual properties. References and writing constraints inform model requests.
+3. Click a shot to seek or double-click to edit. Drag shots to reorder them. Drag a shared edge to trim without moving the score. Space toggles playback. Arrow keys step frames. Ctrl or Cmd + Z undoes changes, with Shift to redo. Project files autosave locally. Open the project menu to return to recent projects or try another study.
+4. In **Director**, choose **All shots** or the current shot. Try `Use cobalt`, `Make the logo smaller`, `Use dissolves` or a single-shot `Change title to "Evercall"`. These use local tools. **Prompt** shows how the brief, brand and scoped shot data are assembled.
+5. For creative revisions choose **Connect model**. Enter a model ID with tool support for OpenAI, Anthropic, Gemini or Grok. You can also set a lighter model for single-shot edits. Studio sends your key via the loopback server to the chosen provider. The key is held in tab memory and discarded on disconnect or reload. Leave it blank to use `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` or `XAI_API_KEY` from the server environment. Saving these settings does not verify credentials. Provider charges may apply.
+6. After rendering, **Send frames for visual feedback** shares actual midpoints from the current take with a vision-capable creative model. Review up to eight shots or select a single shot. The model can propose a revision. Timing, motion, audio and final scores still need playback review.
+
+Studio's bounded Director uses one Mastra generation step per model request. It can stage changes to Offset, Shutter and Registration. The **Full Director session** under the project menu supports custom block sequences, server model configuration and multi-step tools on a copy of the project. Its memory is separate from the single-request editor. **Continue with a coding agent** exports a local session for the CLI.
+
 ## Direct with your local subscription
 
 Use Node 22.18+, pnpm, and an installed Claude Code or Codex CLI. Sign in inside the official CLI with a plan that includes it. Check the active account in Claude Code with `/status` or in Codex with `codex login status`. The local launch command inherits your CLI configuration, including any API-key settings. Model inference runs through that provider. Your cut, preview and export live on your machine.
@@ -54,14 +67,14 @@ Open this repository in Claude Code, Codex or Grok Build and ask:
 
 > Use direct-film. Screen Shutter, the narrated exposure short. Keep the click and the local voice. Change the last shot’s headline to “One rainy night.” Render a new take.
 
-[Shutter](examples/shutter.json) has five editable shots, an original score, and local Kokoro narration. Open a fresh studio and select **Screen Shutter** to play it. [Production notes and voice cues](examples/shutter/README.md). With dependencies installed and Node 22.18+:
+[Shutter](examples/shutter.json) has five editable shots, an original score, and local Kokoro narration. Open **Studies**, select **Shutter** and preview the cut. [Production notes and voice cues](examples/shutter/README.md). With dependencies installed and Node 22.18+:
 
 ```sh
 node scripts/render-composition.mjs examples/shutter.json out/
 node scripts/vibe.mjs studio examples/shutter.json
 ```
 
-Open the printed project path on your local dev server for playback and export. Each imported take gets its own project. In the web Director, save a brand direction and up to three reference images. The Director receives them again on follow-up edits. Ask to change a single shot by description. Expert mode reveals the timeline and tool activity.
+Open the printed project path on your local dev server for playback and export. Each imported take gets its own project. In the web Director, save a brand direction and up to three reference images. The Director receives them again on follow-up edits. Ask to change a single shot by description. The full session shows tool activity.
 
 Set `VIBEFRAMES_WEB_SEARCH=1` with a search-capable OpenAI or Anthropic model and its provider key to enable provider-hosted web search in the Mastra Director. Local coding-agent chats use their host's own search and image capabilities. [Research and design decisions](docs/directing-research.md)
 
@@ -86,7 +99,7 @@ node scripts/skill-packs-sync.mjs ffmpeg-skill   # post-production pack (git, FF
 ### Use it
 | You want | Run |
 | :--- | :--- |
-| The web Director (needs a model key) | `pnpm dev`, open http://localhost:3000. In the studio, the Director calls `set-delivery` (platform, e.g. shorts) then `add-clip` per scene; export runs post-production. |
+| The full Director session (needs a server key) | `pnpm desktop`, open **Studies → Full Director session**. The Director calls `set-delivery` (platform, e.g. shorts) then `add-clip` per scene; export runs post-production. |
 | Claude Code or Codex CLI, no API key | Open this repo in the CLI. It reads `CLAUDE.md` / `AGENTS.md`. Slash commands: `/make-short <brief>`, `/narrate <brief>`, `/check-blocks`. Helpers: `pnpm tsx scripts/vibe.mjs blocks`, `pnpm tsx scripts/vibe.mjs validate <file>`. |
 | Render a composition JSON | `pnpm tsx scripts/render-composition.mjs examples/queue-llm-jobs.short.json out/` |
 | Narrated, captioned Short | `STUDIO_DIR=~/content-studio STUDIO_KOKORO_DIR=<model dir> PYTHON=<venv python> NARRATION_ENGINE=kokoro pnpm tsx scripts/make-narrated-short.mjs examples/queue-llm-jobs.script.json out/` |
@@ -113,34 +126,11 @@ VibeFrames is MIT. Skill packs: MIT. Kokoro: kokoro-onnx code MIT, Kokoro-82M we
 
 ---
 
-## ✨ The idea
+## How it works
 
-Editing video is click-heavy and slow. VibeFrames replaces the timeline with a
-conversation: you **describe**, an agent **directs**. The trick is a clean seam —
-the agent never touches pixels. It produces a typed JSON **composition**; Remotion
-turns that JSON into frames. The agent is smart about *what* the video says; the
-renderer is deterministic about *how* it looks.
-
----
-
-## 🚀 How it works
-
-```
-  ┌──────────┐  prompt  ┌─────────────────────────────────┐   JSON   ┌────────────┐
-  │          │ ───────► │      Mastra AgentController      │ ───────► │  Remotion  │
-  │   You    │          │   ┌───────────────────────────┐  │ (clips)  │  <Player>  │
-  │ describe │          │   │  Director agent            │  │          │  + render  │
-  │  a video │ ◄─────── │   │  add-clip · get-composition│  │ ◄──────  │  → MP4     │
-  │          │   SSE    │   └───────────────────────────┘  │          │            │
-  └──────────┘  events  └─────────────────────────────────┘          └────────────┘
-```
-
-1. **You prompt** the Director (e.g. *"a 10s teaser for Bolt DB — queries run 40x faster"*).
-2. **The Director composes.** It calls `add-clip` once per scene, in order,
-   choosing a block (`KineticTitle`, `BulletReveal`, `StatReveal`, `LogoOutro`) and
-   filling its props. Each call appends to the project's composition JSON.
-3. **SSE streams the work** back to the studio — you watch scenes appear in the
-   timeline and the live `<Player>` preview update as the agent builds.
+1. **Choose the edit.** The timeline and local tools update typed compositions directly. The bounded model path compiles just the relevant shot data plus creative context. It limits proposals to a validated set of fields on in-scope shot IDs.
+2. **Review the proposal.** Studio can play both cuts using the same Remotion component. Applying changes creates an undo point and autosaves the revised project. The optional full session can build a sequence from scratch with the skill workspace and composition tools.
+3. **Watch the cut.** The timeline derives thumbnails from the actual shots and a waveform from the soundtrack.
 4. **Render for review** sends the cut to `/api/render`. Remotion renders the movie and FFmpeg inspects it. Studio returns a take ID and a report.
 5. **Download master** posts the completed review to `/api/render/[take]`. The server checks the score, source and movie again before returning the approved bytes.
 
@@ -150,7 +140,7 @@ renderer is deterministic about *how* it looks.
 
 ### 1. Harness & AgentController Structure
 
-The Mastra `AgentController` governs the project-level orchestration. Each project's lifecycle is isolated in a dynamic, stateful `Session` backed by a SQLite database:
+The full Director session uses a Mastra `AgentController` with SQLite memory. The bounded editor uses a request-scoped controller with no persistent key or message history.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐

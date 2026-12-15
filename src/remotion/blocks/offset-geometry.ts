@@ -105,6 +105,9 @@ export function drawOffset(
   heading: string | undefined,
   ink: string,
   p: number,
+  brand?: string,
+  textScale = 1,
+  brandScale = 1,
 ) {
   const [copy, number, caption] = shots[phase];
   const unit = min(w, h),
@@ -170,7 +173,7 @@ export function drawOffset(
   const y = end ? h * 0.7 : macro || tall || square ? h * 0.837 : h * 0.56;
   const appear = smooth((p - (end ? 0.25 : 0)) / 0.29);
   const leave = end ? 0 : smooth((p - 0.82) / 0.18);
-  const size = unit * (end ? 0.169 : macro ? 0.171 : 0.152);
+  const size = unit * min(1.25, max(0.65, textScale)) * (end ? 0.169 : macro ? 0.171 : 0.152);
   const maxWidth = w * (middle ? 0.88 : macro ? 0.76 : 0.38);
   ctx.save();
   ctx.fillStyle = fg;
@@ -189,7 +192,12 @@ export function drawOffset(
   const small = unit * 0.023;
   ctx.fillStyle = fg;
   ctx.font = "530 " + small + "px VibeSans";
-  ctx.fillText(end ? "VF" : "VibeFrames", pad, h * 0.078);
+  ctx.save();
+  ctx.translate(pad, h * 0.078);
+  const logoSize = min(1.5, max(0.65, brandScale));
+  ctx.scale(logoSize, logoSize);
+  ctx.fillText(brand?.trim() || (end ? "VF" : "VibeFrames"), 0, 0, (w * 0.42) / logoSize);
+  ctx.restore();
   ctx.textAlign = "right";
   ctx.fillText("Motion study   /   " + number, w - pad, h * 0.078);
   ctx.textAlign = "left";

@@ -12,10 +12,26 @@ import { usePalette } from "../palette-context";
 import { drawOffset } from "./offset-geometry";
 
 export type OffsetShot = "fan" | "detail" | "orbit" | "signature";
-type Props = { phase?: OffsetShot; heading?: string; accent?: string; total: number };
+type Props = {
+  brand?: string;
+  brandScale?: number;
+  scale?: number;
+  phase?: OffsetShot;
+  heading?: string;
+  accent?: string;
+  total: number;
+};
 
 /** A photographic plate changes scale across four lenses. All transforms use local film time. */
-export function Offset({ phase = "orbit", heading, accent, total }: Props) {
+export function Offset({
+  phase = "orbit",
+  heading,
+  accent,
+  total,
+  brand,
+  brandScale,
+  scale,
+}: Props) {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const palette = usePalette();
@@ -38,6 +54,9 @@ export function Offset({ phase = "orbit", heading, accent, total }: Props) {
             heading,
             pigment,
             Math.min(1, frame / Math.max(1, total - 1)),
+            brand,
+            scale,
+            brandScale,
           );
       })
       .catch(cancelRender)
@@ -51,7 +70,7 @@ export function Offset({ phase = "orbit", heading, accent, total }: Props) {
       if (active) continueRender(handle);
       active = false;
     };
-  }, [frame, total, width, height, heading, phase, pigment]);
+  }, [frame, total, width, height, heading, phase, pigment, brand, scale, brandScale]);
   return (
     <AbsoluteFill style={{ background: "#f3f2ef" }}>
       <canvas
