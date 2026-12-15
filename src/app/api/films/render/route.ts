@@ -1,4 +1,3 @@
-import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -44,18 +43,29 @@ export async function POST(req: Request) {
   let directory: string | undefined;
   try {
     directory = await mkdtemp(join(tmpdir(), "vf-film-"));
-    bundled ||= bundle({
-      entryPoint: resolve("src/features/films/remotion-entry.tsx"),
-      enableCaching: false,
-    }).catch((error) => {
-      bundled = undefined;
-      throw error;
-    });
+    bundled ||= process.env.VF_WORKFLOW_BUNDLE
+      ? Promise.resolve(process.env.VF_WORKFLOW_BUNDLE)
+      : (await import("@remotion/bundler"))
+          .bundle({
+            entryPoint: resolve("src/features/films/remotion-entry.tsx"),
+            enableCaching: false,
+          })
+          .catch((error) => {
+            bundled = undefined;
+            throw error;
+          });
     const serveUrl = await bundled;
     const inputProps = { film };
-    const composition = await selectComposition({ serveUrl, id: "WorkflowFilm", inputProps });
+    const browserExecutable = process.env.CHROME_PATH;
+    const composition = await selectComposition({
+      browserExecutable,
+      serveUrl,
+      id: "WorkflowFilm",
+      inputProps,
+    });
     const outputLocation = join(directory, "film.mp4");
     await renderMedia({
+      browserExecutable,
       serveUrl,
       composition,
       inputProps,

@@ -1,4 +1,5 @@
 "use client";
+import type {} from "@/lib/mac";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
@@ -80,6 +81,33 @@ export function Models({ model, save }: { model?: Model; save: (m?: Model) => vo
     ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname),
   );
   const [error, setError] = useState("");
+  const [remember, setRemember] = useState(false);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    let live = true;
+    window.vibeMac
+      ?.load()
+      .then((saved) => {
+        if (live && saved && saved.key === model?.key) setRemember(true);
+      })
+      .catch(() => {
+        if (live)
+          setError("Unlock your Mac login keychain or disconnect to remove saved settings.");
+      });
+    return () => {
+      live = false;
+    };
+  }, [model]);
+  async function commit(value?: Model) {
+    setSaving(true);
+    try {
+      await window.vibeMac?.store(remember && value ? value : null);
+      save(value);
+    } catch {
+      setSaving(false);
+      setError("Could not update your saved key. Check Keychain access.");
+    }
+  }
   return (
     <form
       className="fields"
@@ -88,7 +116,7 @@ export function Models({ model, save }: { model?: Model; save: (m?: Model) => vo
         const m = Connection.safeParse(draft);
         if (!m.success)
           return setError("Enter the model ID exactly as shown in your provider account.");
-        save(m.data);
+        void commit(m.data);
       }}
     >
       <p>
@@ -134,6 +162,7 @@ export function Models({ model, save }: { model?: Model; save: (m?: Model) => vo
         API key
         <input
           disabled={!local}
+          required={remember}
           maxLength={512}
           autoComplete="off"
           type="password"
@@ -142,17 +171,29 @@ export function Models({ model, save }: { model?: Model; save: (m?: Model) => vo
           placeholder="Leave blank to use a local environment key"
         />
       </label>
+      {window.vibeMac && (
+        <label className="vf-remember">
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+          />{" "}
+          Remember this key on this Mac
+        </label>
+      )}
       <p>
-        {local
-          ? "The key stays in this tab’s memory until reload or disconnect. Your provider may charge for requests. Use a model with tool support."
-          : "Run Studio on localhost to connect a provider."}
+        {window.vibeMac && remember
+          ? "VibeFrames encrypts the key with macOS Keychain protection. Disconnect to remove it. Provider charges may apply."
+          : local
+            ? "The key stays in this tab’s memory until reload or disconnect. Your provider may charge for requests. Use a model with tool support."
+            : "Run Studio on localhost to connect a provider."}
       </p>
       {error && <p role="alert">{error}</p>}
       <div className="row">
-        <button type="button" className="sub" onClick={() => save(undefined)}>
+        <button type="button" className="sub" disabled={saving} onClick={() => void commit()}>
           {model ? "Disconnect" : "Use local tools"}
         </button>
-        <button disabled={!local} className="solid">
+        <button disabled={!local || saving} className="solid">
           Use model <ArrowRight size={15} />
         </button>
       </div>
@@ -300,6 +341,21 @@ function readBrands() {
 export function Brand({ p, change, done }: ProjectProps & { done: () => void }) {
   const { kit } = p,
     info = kit.studio;
+  const [over, setOver] = useState(false);
+  async function addReference(file: File) {
+    if (busy || kit.references.length >= 3) return;
+    setBusy(true);
+    try {
+      const ref = await prepareReference(file);
+      const next = { ...kit, references: [...kit.references, ref] };
+      BrandKitSchema.parse(next);
+      change({ ...p, kit: next });
+    } catch {
+      toast.error("Choose a smaller PNG, JPEG or WebP image under 12 MB.");
+    } finally {
+      setBusy(false);
+    }
+  }
   const [kits, setKits] = useState(readBrands);
   const [busy, setBusy] = useState(false);
   const update = (fields: Partial<StudioInfo>) =>
@@ -411,7 +467,21 @@ export function Brand({ p, change, done }: ProjectProps & { done: () => void }) 
       </label>
       <div>
         <strong>Visual references · {kit.references.length}/3</strong>
-        <div className="refs">
+        <div
+          className="refs"
+          data-over={over}
+          onDragOver={(e) => {
+            e.preventDefault();
+            if (kit.references.length < 3) setOver(true);
+          }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setOver(false);
+            const file = e.dataTransfer.files[0];
+            if (file) void addReference(file);
+          }}
+        >
           {kit.references.map((ref, i) => (
             <button
               className="ref"
@@ -436,21 +506,10 @@ export function Brand({ p, change, done }: ProjectProps & { done: () => void }) 
                 accept="image/png,image/jpeg,image/webp"
                 aria-label="Add visual reference"
                 disabled={busy}
-                onChange={async (e) => {
+                onChange={(e) => {
                   const file = e.target.files?.[0];
                   e.target.value = "";
-                  if (!file) return;
-                  setBusy(true);
-                  try {
-                    const ref = await prepareReference(file);
-                    const next = { ...kit, references: [...kit.references, ref] };
-                    BrandKitSchema.parse(next);
-                    change({ ...p, kit: next });
-                  } catch {
-                    toast.error("Choose a smaller PNG, JPEG or WebP image under 12 MB.");
-                  } finally {
-                    setBusy(false);
-                  }
+                  if (file) void addReference(file);
                 }}
               />
             </label>
@@ -458,7 +517,7 @@ export function Brand({ p, change, done }: ProjectProps & { done: () => void }) 
         </div>
       </div>
       <p>
-        References guide model requests.{" "}
+        Drop an image above to guide model requests.{" "}
         {canApply
           ? "Apply the name and color to the current cut."
           : "Shutter uses a fixed palette. Your kit will guide the next storyboard."}

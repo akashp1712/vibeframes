@@ -168,6 +168,18 @@ export function StudioClient({
     [before, setBefore] = useState(false);
   const [input, setInput] = useState(""),
     [model, setModel] = useState<Model>();
+  useEffect(() => {
+    let live = true;
+    window.vibeMac
+      ?.load()
+      .then((saved) => {
+        if (live && saved) setModel(saved);
+      })
+      .catch(() => toast.error("Unlock your Mac login keychain to restore your model."));
+    return () => {
+      live = false;
+    };
+  }, []);
   const [running, setRunning] = useState(false),
     [usage, setUsage] = useState({ requests: 0, tokens: 0 });
   const [screen, setScreen] = useState(false);
@@ -346,6 +358,29 @@ export function StudioClient({
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [modal, screen, locked, undo, redo, cut]);
+  useEffect(() =>
+    window.vibeMac?.onCommand((action) => {
+      if (action === "save") {
+        void flush()
+          .then(() => toast.success("Saved on this Mac."))
+          .catch(err);
+        return;
+      }
+      if (locked || modal || screen) return;
+      if (action === "new") {
+        void flush()
+          .then(() => location.assign("/studio"))
+          .catch(err);
+        return;
+      }
+      if (action === "render") {
+        void render();
+        return;
+      }
+      if (action === "Brief" || action === "Brand" || action === "Director") setTab(action);
+      else open(action);
+    }),
+  );
   const route = model ? modelFor(model, id) : "Local tools";
   const canInk = cut.clips.every((c) => c.block === "Offset" || c.block === "OpticalStudy");
   const suggestion = selected.props.accent === "#264fe5" ? "Use vermilion" : "Use cobalt";

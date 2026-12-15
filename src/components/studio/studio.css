@@ -1383,3 +1383,20 @@ a.recent:hover {
     display: none;
   }
 }
+.studio-root .fields .vf-remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vf-remember input {
+  accent-color: var(--ink);
+}
+.rail .refs {
+  padding: 5px;
+  border-radius: 10px;
+  transition: background 0.15s;
+}
+.rail .refs[data-over="true"] {
+  outline: 1px dashed var(--ink-soft);
+  background: var(--soft);
+}
