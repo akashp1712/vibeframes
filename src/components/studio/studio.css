@@ -1383,3 +1383,32 @@ a.recent:hover {
     display: none;
   }
 }
+
+.preview-scope[data-active="true"] {
+  color: #8b2a0b;
+  border-color: #efc3b5;
+  background: #fff3ea;
+}
+.preview-speed {
+  min-width: 42px;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.preview-band {
+  position: absolute;
+  inset-block: 0;
+  background: #ed481a17;
+  border-inline: 1px solid #ed481a;
+  pointer-events: none;
+}
+@media (max-width: 400px) {
+  .studio-root .canvas-bar {
+    gap: 3px;
+  }
+  .canvas-bar .vf-choice {
+    gap: 3px;
+  }
+  .canvas-bar .vf-choice:first-child svg:first-child {
+    display: none;
+  }
+}

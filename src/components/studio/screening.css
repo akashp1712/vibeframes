@@ -201,3 +201,46 @@
     max-height: 42dvh;
   }
 }
+
+.proof-controls {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.proof-controls button {
+  padding: 6px;
+  border-radius: 7px;
+  background: var(--soft);
+}
+.proof-controls span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  min-width: 68px;
+}
+.proof-controls input {
+  flex: 1;
+  min-width: 82px;
+  margin: 0 6px;
+  accent-color: var(--hot);
+}
+.proof-controls button.pin {
+  padding-inline: 11px;
+}
+.screen-shots button[aria-current="true"] {
+  background: #232421;
+  border-color: #232421;
+  color: white;
+}
+@media (max-width: 530px) {
+  .proof-controls input {
+    order: 1;
+    flex-basis: 100%;
+    margin: 6px 0 0;
+  }
+  .proof-controls .pin {
+    margin-left: auto;
+  }
+}

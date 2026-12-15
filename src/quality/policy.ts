@@ -148,6 +148,11 @@ export function preflight(c: Composition) {
       !["cut", "push", "dissolve"].includes(shot.props.transition)
     )
       issues.push(shot.id + " needs a cut, push or dissolve.");
+    if (
+      shot.props.transitionPace !== undefined &&
+      !["quick", "standard", "gradual"].includes(shot.props.transitionPace)
+    )
+      issues.push(shot.id + " needs a quick, standard or gradual transition pace.");
     if (shot.block === "Offset") {
       const { phase, heading, accent } = shot.props;
       if (

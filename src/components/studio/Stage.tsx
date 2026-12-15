@@ -20,6 +20,7 @@ import {
 import type { Composition, Clip } from "@/harness/composition/schema";
 import { totalFrames } from "@/harness/composition/mutations";
 import { format, heading, move, pad, reframe, trim } from "@/harness/studio";
+import { previewRange, type Focus } from "./playback";
 import { VibeVideo } from "@/remotion/VibeVideo";
 
 export const Still = memo(function Still({ s, cut }: { s: Clip; cut: Composition }) {
@@ -96,6 +97,8 @@ export function Stage({
   initialFrame: number;
 }) {
   const [frame, setFrame] = useState(initialFrame);
+  const [speed, setSpeed] = useState(1);
+  const [focus, setFocus] = useState<Focus>();
   const firstPlay = useRef(true);
   const [playing, setPlaying] = useState(false);
   const [loop, setLoop] = useState(true),
@@ -110,10 +113,34 @@ export function Stage({
     0,
     clips.findLastIndex((s) => s.from <= frame),
   );
+  const range = useMemo(() => previewRange(clips, fps, focus), [clips, fps, focus]);
+  const selected = range?.index ?? index;
+  const boundary = selected || 1;
+  const chooseRange = (kind: string) => {
+    const p = player.current;
+    if (!p) return;
+    p.pause();
+    if (kind !== "shot" && kind !== "cut") {
+      setFocus(undefined);
+      return;
+    }
+    const next = { kind, id: clips[kind === "cut" ? boundary : selected].id } as Focus;
+    const bounds = previewRange(clips, fps, next);
+    if (!bounds) return;
+    firstPlay.current = false;
+    setFocus(next);
+    setLoop(true);
+    p.seekTo(bounds.start);
+    p.play();
+  };
   const inputProps = useMemo(() => ({ composition: cut }), [cut]);
   useEffect(() => {
     const p = player.current!;
-    const sync = () => setFrame(p.getCurrentFrame());
+    const sync = () => {
+      const f = p.getCurrentFrame();
+      setFrame(f);
+      if (range && (f < range.start || f > range.end)) setFocus(undefined);
+    };
     const play = () => {
         if (firstPlay.current && p.getCurrentFrame() === initialFrame) p.seekTo(0);
         firstPlay.current = false;
@@ -136,11 +163,13 @@ export function Stage({
       p.removeEventListener("mutechange", sound);
       p.removeEventListener("fullscreenchange", screen);
     };
-  }, [player, initialFrame]);
+  }, [player, initialFrame, range]);
   useEffect(() => {
-    onSelect(index);
-  }, [index, onSelect]);
-  const seek = (at: number) => {
+    onSelect(selected);
+  }, [selected, onSelect]);
+  const seek = (at: number, reset = true) => {
+    firstPlay.current = false;
+    if (reset) setFocus(undefined);
     player.current?.pause();
     player.current?.seekTo(Math.max(0, Math.min(total - 1, at)));
   };
@@ -174,6 +203,43 @@ export function Stage({
             {width} × {height} <b>·</b> {fps} fps
           </span>
           <div className="grow" />
+          <label className="vf-choice preview-scope" data-active={!!range}>
+            {range?.kind === "cut"
+              ? "Cut " + pad(range.index) + " → " + pad(range.index + 1)
+              : range
+                ? "Shot " + pad(range.index + 1)
+                : "Full film"}
+            <ChevronDown size={12} />
+            <select
+              aria-label="Playback range"
+              value={range?.kind ?? "film"}
+              onChange={(e) => chooseRange(e.target.value)}
+            >
+              <option value="film">Full film</option>
+              <option value="shot" disabled={clips[selected].durationInFrames < 2}>
+                Loop shot {pad(selected + 1)}
+              </option>
+              {clips.length > 1 && (
+                <option value="cut">
+                  Loop cut {pad(boundary)} → {pad(boundary + 1)}
+                </option>
+              )}
+            </select>
+          </label>
+          <label className="vf-choice preview-speed">
+            {speed}×
+            <select
+              aria-label="Preview speed"
+              value={speed}
+              onChange={(e) => setSpeed(Number(e.target.value))}
+            >
+              {[0.25, 0.5, 1, 1.5].map((rate) => (
+                <option value={rate} key={rate}>
+                  {rate}×
+                </option>
+              ))}
+            </select>
+          </label>
           <button
             className="icon"
             title="Safe margins"
@@ -208,6 +274,9 @@ export function Stage({
               durationInFrames={total}
               style={{ width: "100%", height: "100%" }}
               initialFrame={Math.min(total - 1, initialFrame)}
+              inFrame={range?.start}
+              outFrame={range?.end}
+              playbackRate={speed}
               loop={loop}
               controls={full}
               clickToPlay
@@ -287,6 +356,13 @@ export function Stage({
         </div>
         <div className="lanes" ref={track}>
           <div className="ruler">
+            {range && (
+              <i
+                aria-hidden
+                className="preview-band"
+                style={{ left: pct(range.start), width: pct(range.end - range.start + 1) }}
+              />
+            )}
             {Array.from({ length: ticks + 1 }, (_, i) => (
               <span key={i} style={{ left: (i / ticks) * 100 + "%" }}>
                 {+(((total / fps) * i) / ticks).toFixed(1)}s
@@ -299,7 +375,7 @@ export function Stage({
               min={0}
               max={total - 1}
               value={Math.min(frame, total - 1)}
-              onChange={(e) => seek(+e.target.value)}
+              onChange={(e) => seek(+e.target.value, false)}
             />
           </div>
           <div className="segments">

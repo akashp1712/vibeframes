@@ -8,9 +8,10 @@ Use Node 22.18 or later, pnpm, Chrome or Remotion's browser, FFmpeg and ffprobe 
 
 1. Run `pnpm install` and `pnpm dev`. Open the home page, pick Offset and play it from the beginning with sound.
 2. Select a shot. Edit the heading, ink or frame shape, then choose **Open this cut**. The first palette swatch restores your chosen ink.
-3. Select **Render for review**. Play the rendered draft at normal speed. Use the shot buttons to inspect the midpoint of a shot. Recheck the in and out frames and read every line at delivery size.
-4. Open **Review in Studio**. Score every shot, select a frame within it and record a specific observation. Include any unresolved issues, even if you rated everything highly. Alternatively exchange the draft and blank review form with another reviewer and load the completed JSON in this same screening.
-5. **Send notes to Director** fills the edit note. Review the text before handing it to a local agent or the web Director. Fix the named shots, preserve successful ones and screen the new take. **Download master** rechecks the submitted review and the actual file on the server.
+3. Choose **Full film** above the canvas to loop one shot or the join between two shots. Use 0.25× or 0.5× to inspect the join, then return to 1×. The preview controls leave the export untouched. Set an incoming push or dissolve in the shot editor and choose a transition pace. The duration is limited by both shots.
+4. Select **Render for review**. Play the rendered draft at normal speed. Use the shot buttons to inspect the midpoint of a shot. Recheck the in and out frames and read every line at delivery size.
+5. Scrub or step one frame at a time with the arrows beneath the movie. **Note frame** pauses the film and opens the matching shot’s observation with its frame number filled in. You can also open **Review in Studio** directly. Score every shot, select a frame within it and record a specific observation. Include any unresolved issues, even if you rated everything highly. Alternatively exchange the draft and blank review form with another reviewer and load the completed JSON in this same screening.
+6. **Send notes to Director** fills the edit note. Review the text before handing it to a local agent or the web Director. Fix the named shots, preserve successful ones and screen the new take. **Download master** rechecks the submitted review and the actual file on the server.
 
 Save the draft and evidence before leaving. Closing and reopening the dialog retains your entries for this cut during the session. Refreshing the page or changing the cut clears the active screening. Files under `.data/compositions/takes/<id>` (or `VIBEFRAMES_DATA_DIR/takes/<id>`) persist until you remove them.
 

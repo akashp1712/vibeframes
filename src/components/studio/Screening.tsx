@@ -1,6 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Download, X, ArrowUpRight, CircleAlert } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Crosshair,
+  Download,
+  X,
+  ArrowUpRight,
+  CircleAlert,
+} from "lucide-react";
 import type { ReviewTake } from "@/harness/react/use-export";
 import { FLOOR, RUBRIC, decide, reviewForm } from "@/quality/policy";
 import { ReviewForm } from "./ReviewForm";
@@ -28,6 +36,7 @@ export function Screening({
   const { proof } = take;
   const dialog = useRef<HTMLDialogElement>(null);
   const player = useRef<HTMLVideoElement>(null);
+  const [frame, setFrame] = useState(0);
   const [src, setSrc] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -37,7 +46,10 @@ export function Screening({
   useEffect(() => {
     const el = dialog.current!;
     if (open) el.showModal();
-    else el.close();
+    else {
+      player.current?.pause();
+      el.close();
+    }
     return () => el.close();
   }, [open]);
   useEffect(() => {
@@ -59,10 +71,33 @@ export function Screening({
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [url]);
-  function seek(frame: number) {
-    if (!player.current) return;
+  const currentFrame = () =>
+    Math.max(
+      0,
+      Math.min(proof.frames - 1, Math.floor((player.current?.currentTime ?? 0) * proof.fps)),
+    );
+  function seek(at: number) {
+    if (!player.current || !player.current.readyState) return;
     player.current.pause();
-    player.current.currentTime = frame / proof.fps;
+    const n = Math.min(proof.frames - 1, Math.max(0, at));
+    // Mid-frame seeks avoid rounding into the previous image on a cut.
+    player.current.currentTime = (n + 0.5) / proof.fps;
+    setFrame(n);
+  }
+  const shot = proof.shots.findIndex((s) => frame >= s.from && frame < s.from + s.durationInFrames);
+  function pinFrame() {
+    const at = currentFrame();
+    seek(at);
+    const i = proof.shots.findIndex((s) => at >= s.from && at < s.from + s.durationInFrames);
+    const editor = dialog.current?.querySelector<HTMLDetailsElement>(".review-editor");
+    const field = editor?.querySelector<HTMLInputElement>('input[name="frame' + i + '"]');
+    const note = editor?.querySelector<HTMLTextAreaElement>('textarea[name="note' + i + '"]');
+    if (!editor || !field || !note) return;
+    editor.open = true;
+    field.value = String(at);
+    setReview(undefined);
+    note.focus({ preventScroll: true });
+    field.closest("fieldset")?.scrollIntoView({ block: "center" });
   }
   async function release() {
     setSending(true);
@@ -104,11 +139,55 @@ export function Screening({
             controls
             playsInline
             src={src || undefined}
+            onTimeUpdate={() => setFrame(currentFrame())}
+            onPause={() => setFrame(currentFrame())}
+            onSeeked={() => setFrame(currentFrame())}
+            onError={() =>
+              setError(
+                "This browser could not decode the screening copy. Save the draft to watch it locally.",
+              )
+            }
             aria-label="Rendered review copy"
           />
+          <div className="proof-controls">
+            <button
+              aria-label="Previous frame"
+              disabled={!src || frame <= 0}
+              onClick={() => seek(currentFrame() - 1)}
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <span>Frame {frame}</span>
+            <button
+              aria-label="Next frame"
+              disabled={!src || frame >= proof.frames - 1}
+              onClick={() => seek(currentFrame() + 1)}
+            >
+              <ChevronRight size={16} />
+            </button>
+            <input
+              type="range"
+              aria-label="Review playhead"
+              min={0}
+              max={proof.frames - 1}
+              disabled={!src}
+              value={frame}
+              onChange={(e) => seek(e.target.valueAsNumber)}
+            />
+            {!proof.blockers.length && (
+              <button className="pin" disabled={!src || shot < 0} onClick={pinFrame}>
+                <Crosshair size={15} />
+                Note frame
+              </button>
+            )}
+          </div>
           <div className="screen-shots">
             {proof.shots.map((s, i) => (
-              <button key={s.id} onClick={() => seek(s.from + Math.floor(s.durationInFrames / 2))}>
+              <button
+                key={s.id}
+                aria-current={shot === i}
+                onClick={() => seek(s.from + Math.floor(s.durationInFrames / 2))}
+              >
                 {String(i + 1).padStart(2, "0")} · {s.id}
               </button>
             ))}

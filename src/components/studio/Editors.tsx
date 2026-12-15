@@ -32,6 +32,7 @@ import {
   type Model,
   type Project,
 } from "@/harness/studio";
+import { editPlan, transitionSeconds } from "@/remotion/edit";
 import { Still } from "./Stage";
 import { prepareReference } from "./reference";
 
@@ -500,6 +501,7 @@ export function Shot({
     edit(next);
     select(to, next);
   };
+  const incoming = editPlan(cut.clips, cut.fps)[index].incoming;
   const offset = s.block === "Offset",
     next = cut.clips[index + 1],
     min = Math.ceil(cut.fps / 2);
@@ -568,7 +570,7 @@ export function Shot({
           />
         </div>
       )}
-      {index > 0 && s.block !== "Footage" && (
+      {index > 0 && s.block !== "Footage" && cut.clips[index - 1].block !== "Footage" && (
         <label>
           Incoming transition
           <select
@@ -578,6 +580,21 @@ export function Shot({
             <option value="cut">Cut</option>
             <option value="push">Push</option>
             <option value="dissolve">Dissolve</option>
+          </select>
+        </label>
+      )}
+      {incoming > 0 && (
+        <label>
+          Transition pace · {incoming} frames
+          <select
+            value={s.props.transitionPace ?? "standard"}
+            onChange={(e) => update({ transitionPace: e.target.value })}
+          >
+            {Object.keys(transitionSeconds).map((key) => (
+              <option key={key} value={key}>
+                {key[0].toUpperCase() + key.slice(1)}
+              </option>
+            ))}
           </select>
         </label>
       )}

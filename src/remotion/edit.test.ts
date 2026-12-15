@@ -25,3 +25,20 @@ it("holds every edit point and the final duration across short or adjacent trans
   clips[0].block = "Footage";
   expect(editPlan(clips, 30)[1].incoming).toBe(0);
 });
+
+it("keeps the same cut points and film duration when a transition changes pace", () => {
+  const { clips } = CompositionSchema.parse(offset);
+  for (const [pace, amount] of [
+    ["quick", 6],
+    ["standard", 12],
+    ["gradual", 21],
+  ] as const) {
+    clips[1].props = { ...clips[1].props, transition: "push", transitionPace: pace };
+    const plan = editPlan(clips, 30);
+    expect(plan[1].incoming).toBe(amount);
+    expect(plan[0].duration - plan[1].incoming).toBe(clips[1].from);
+    expect(plan.reduce((sum, s) => sum + s.duration - s.incoming, 0)).toBe(360);
+  }
+  clips[1].durationInFrames = 12;
+  expect(editPlan(clips, 30)[1].incoming).toBe(6);
+});

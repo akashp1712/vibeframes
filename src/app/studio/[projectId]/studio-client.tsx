@@ -49,6 +49,7 @@ import {
 } from "@/harness/studio";
 import { useProject, recentProjects } from "@/components/studio/use-project";
 import { Session } from "@/components/studio/Session";
+import { matchFrame } from "@/components/studio/playback";
 import { Stage, Still } from "@/components/studio/Stage";
 import {
   Brief,
@@ -192,6 +193,20 @@ export function StudioClient({
     else player.current?.seekTo(at);
     setIndex(i);
   };
+  const compare = (original: boolean) => {
+    if (!pending || original === before || !player.current) return;
+    const next = original ? p.cut : pending.next.cut;
+    const now = player.current.getCurrentFrame();
+    const i = Math.max(
+      0,
+      cut.clips.findLastIndex((s) => s.from <= now),
+    );
+    const j = Math.min(i, next.clips.length - 1);
+    const target = matchFrame(now, cut.clips[i], next.clips[j]);
+    player.current.pause();
+    setBefore(original);
+    if (target !== now) requestAnimationFrame(() => player.current?.seekTo(target));
+  };
   const inspect = (i: number) => {
     go(i);
     setTab("Shot");
@@ -312,11 +327,12 @@ export function StudioClient({
       if (
         modal ||
         screen ||
-        locked ||
+        busy ||
         (e.target instanceof HTMLElement &&
           e.target.closest("input,textarea,select,[contenteditable]"))
       )
         return;
+      if (pending && (e.ctrlKey || e.metaKey)) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
         if (e.shiftKey) redo();
@@ -345,7 +361,7 @@ export function StudioClient({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [modal, screen, locked, undo, redo, cut]);
+  }, [modal, screen, busy, pending, undo, redo, cut]);
   const route = model ? modelFor(model, id) : "Local tools";
   const canInk = cut.clips.every((c) => c.block === "Offset" || c.block === "OpticalStudy");
   const suggestion = selected.props.accent === "#264fe5" ? "Use vermilion" : "Use cobalt";
@@ -474,22 +490,10 @@ export function StudioClient({
                 </div>
                 <p>{pending.reason}</p>
                 <div className="selector">
-                  <button
-                    aria-pressed={before}
-                    onClick={() => {
-                      go(Math.min(active, p.cut.clips.length - 1), p.cut);
-                      setBefore(true);
-                    }}
-                  >
+                  <button aria-pressed={before} onClick={() => compare(true)}>
                     Before
                   </button>
-                  <button
-                    aria-pressed={!before}
-                    onClick={() => {
-                      go(Math.min(active, pending.next.cut.clips.length - 1), pending.next.cut);
-                      setBefore(false);
-                    }}
-                  >
+                  <button aria-pressed={!before} onClick={() => compare(false)}>
                     After
                   </button>
                 </div>
@@ -752,7 +756,8 @@ export function StudioClient({
             </p>
             <p>
               Drag shots to reorder them. Drag the edge between two shots to trim. Double-click a
-              shot to edit its title, motion and transition.
+              shot to edit its title, motion and transition. Choose Full film above the canvas to
+              loop one shot or a cut. Changing the preview speed leaves the export unchanged.
             </p>
             <p>
               Local commands include “Use #264fe5”, “Make the title smaller” and “Use dissolves”.
