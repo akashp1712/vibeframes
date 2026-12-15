@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import type { MotionValue } from "motion/react";
 import { Pause, Play, MoveHorizontal, Check, ArrowDownRight } from "lucide-react";
 import { sculpture } from "@/remotion/blocks/offset-geometry";
 
@@ -16,9 +17,11 @@ function rgb(hex: string) {
 export function Kinetic({
   onTry,
   obscured,
+  travel,
 }: {
   onTry: (color: string) => void;
   obscured: boolean;
+  travel: MotionValue<number>;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [color, setColor] = useState(0);
@@ -33,6 +36,7 @@ export function Kinetic({
     angleGoal: 0.24,
     ink: rgb(colors[0][1]),
     target: rgb(colors[0][1]),
+    scroll: 0,
     dragging: false,
     x: 0,
     when: 0,
@@ -93,7 +97,12 @@ export function Kinetic({
         ctx.translate(w * 0.5, h * 0.49);
         const scale = Math.min(w * 0.45, h * 0.45);
         ctx.scale(scale, scale);
-        sculpture(ctx, "orbit", 0.55, ink, { spin: m.angle, tilt: m.tilt });
+        if (quiet) m.scroll = 0;
+        else if (!paused) m.scroll = travel.get();
+        sculpture(ctx, "orbit", 0.55, ink, {
+          spin: m.angle + m.scroll * 1.8,
+          tilt: m.tilt + m.scroll * 0.48,
+        });
         ctx.restore();
       }
       dirty = false;
@@ -186,7 +195,7 @@ export function Kinetic({
       document.removeEventListener("visibilitychange", invalidate);
       m.dragging = false;
     };
-  }, [paused, quiet, color, obscured]);
+  }, [paused, quiet, color, obscured, travel]);
   return (
     <figure className="kinetic">
       <div className="art">

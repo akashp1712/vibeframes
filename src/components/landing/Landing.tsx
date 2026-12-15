@@ -13,16 +13,25 @@ import {
   Play,
   X,
 } from "lucide-react";
-import { AnimatePresence, MotionConfig, motion, useReducedMotion, useInView } from "motion/react";
+import {
+  type MotionStyle,
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useReducedMotion,
+  useInView,
+  useScroll,
+} from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { LocalDirector } from "@/components/local/LocalDirector";
+import { useTour } from "./use-tour";
 import { Kinetic, colors } from "./Kinetic";
 import "./landing.css";
 const MotionRoom = dynamic(() => import("./MotionRoom").then((m) => m.MotionRoom), {
   loading: () => (
-    <div className="film-loading" id="films" role="status">
+    <div className="film-loading" role="status">
       Loading films…
     </div>
   ),
@@ -105,11 +114,11 @@ function Dialog({
   );
 }
 function Inside() {
-  const [index, setIndex] = useState(0);
+  const { track, stage, index, choose } = useTour(tour.length);
   const [enlarged, setEnlarged] = useState(false);
   const item = tour[index];
   const quiet = useReducedMotion();
-  const next = (n: number) => setIndex((i) => (i + n + tour.length) % tour.length);
+  const next = (n: number) => choose((index + n + tour.length) % tour.length);
   const controls = (
     <div className="advance">
       <button onClick={() => next(-1)} aria-label="Previous Studio screen">
@@ -131,68 +140,75 @@ function Inside() {
     />
   );
   return (
-    <section id="studio" className="wrap walkthrough" aria-label="Studio tour">
-      <div className="section-line">
-        <span>01</span> Inside Studio
-      </div>
-      <div className="tour-layout">
-        <div className="tour-notes">
-          <h2 className="display">
-            You call
-            <br /> <em>the shots.</em>
-          </h2>
-          <div className="stops" role="group" aria-label="Inside Studio">
-            {tour.map((s, i) => (
-              <button key={s.image} onClick={() => setIndex(i)} aria-pressed={i === index}>
-                <span className="stop-title">
-                  {s.label}
-                  <ArrowUpRight size={17} />
+    <section id="studio" className="walkthrough" aria-label="Studio tour" ref={track}>
+      <div className="tour-dock" ref={stage}>
+        <div className="tour-content wrap">
+          <div className="section-line">
+            <span>01</span> Inside Studio
+            <a className="tour-skip" href="#films">
+              Skip to films <ArrowDown size={14} />
+            </a>
+          </div>
+          <div className="tour-layout">
+            <div className="tour-notes">
+              <h2 className="display">
+                You call
+                <br /> <em>the shots.</em>
+              </h2>
+              <div className="stops" role="group" aria-label="Inside Studio">
+                {tour.map((s, i) => (
+                  <button key={s.image} onClick={() => choose(i)} aria-pressed={i === index}>
+                    <span className="stop-title">
+                      {s.label}
+                      <ArrowUpRight size={17} />
+                    </span>
+                    <span aria-hidden={i !== index} className="stop-content">
+                      <span>
+                        <span>{s.body}</span>
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="tour-art">
+              <div className="studio-shot">
+                <button aria-label="Enlarge Studio preview" onClick={() => setEnlarged(true)}>
+                  <AnimatePresence initial={false}>
+                    <motion.span
+                      key={item.image}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: quiet ? 0 : 0.24, ease: curve }}
+                    >
+                      <span className="tour-window">{screen}</span>
+                      <span aria-hidden="true" className={"tour-detail focus-" + item.image}>
+                        <Image
+                          src={"/tour/" + item.image + ".webp"}
+                          alt=""
+                          unoptimized
+                          width={1716}
+                          height={1102}
+                          draggable={false}
+                        />
+                      </span>
+                    </motion.span>
+                  </AnimatePresence>
+                  <i>
+                    <Maximize2 size={17} />
+                  </i>
+                </button>
+              </div>
+              <div className="tour-caption">
+                <span aria-live="polite">
+                  <small>0{index + 1} / 04</small> {item.heading}
                 </span>
-                <motion.span
-                  aria-hidden={i !== index}
-                  initial={false}
-                  animate={{ height: index === i ? "auto" : 0, opacity: index === i ? 1 : 0 }}
-                  transition={{ duration: quiet ? 0 : 0.27, ease: curve }}
-                  className="stop-content"
-                >
-                  <span>{s.body}</span>
-                </motion.span>
-              </button>
-            ))}
+                {controls}
+              </div>
+              <p className="compact-note">{item.body}</p>
+            </div>
           </div>
-        </div>
-        <div className="tour-art">
-          <motion.div
-            className="studio-shot"
-            initial={quiet ? false : { y: 22, opacity: 0.45 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.58, ease: curve }}
-          >
-            <button aria-label="Enlarge Studio preview" onClick={() => setEnlarged(true)}>
-              <AnimatePresence initial={false}>
-                <motion.span
-                  key={item.image}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: quiet ? 0 : 0.24, ease: curve }}
-                >
-                  {screen}
-                </motion.span>
-              </AnimatePresence>
-              <i>
-                <Maximize2 size={17} />
-              </i>
-            </button>
-          </motion.div>
-          <div className="tour-caption">
-            <span aria-live="polite">
-              <small>0{index + 1} / 04</small> {item.heading}
-            </span>
-            {controls}
-          </div>
-          <p className="compact-note">{item.body}</p>
         </div>
       </div>
       {enlarged && (
@@ -220,16 +236,21 @@ function Workshop({ selection }: { selection: { color: string; version: number }
     return () => window.removeEventListener("hashchange", jump);
   }, []);
   return (
-    <div className="workshop" ref={wrap}>
+    <div className="workshop" id="films" ref={wrap}>
       {close || ready || selection.version ? (
         <MotionRoom selection={selection} />
       ) : (
-        <div id="films" className="film-loading" />
+        <div className="film-loading" />
       )}
     </div>
   );
 }
 export function Landing() {
+  const cover = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: travel } = useScroll({
+    target: cover,
+    offset: ["start start", "end start"],
+  });
   const [filmOpen, setFilmOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [selection, setSelection] = useState<{ color: string; version: number }>({
@@ -282,7 +303,11 @@ export function Landing() {
           </button>
         </header>
         <main>
-          <div className="cover wrap">
+          <motion.div
+            className="cover wrap"
+            ref={cover}
+            style={{ "--travel": travel } as MotionStyle}
+          >
             <div className="pitch">
               <div className="prologue">
                 <span className="signal" aria-hidden>
@@ -310,13 +335,14 @@ export function Landing() {
               </div>
             </div>
             <Kinetic
+              travel={travel}
               obscured={filmOpen}
               onTry={(color) => setSelection((v) => ({ color, version: v.version + 1 }))}
             />
             <a className="tour-jump" href="#studio" aria-label="Explore Studio">
               <ArrowDown size={16} />
             </a>
-          </div>
+          </motion.div>
           <Inside />
           <Workshop selection={selection} />
           <section id="local" className="setup-panel">

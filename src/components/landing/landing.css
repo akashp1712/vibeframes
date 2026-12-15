@@ -369,7 +369,7 @@ html:has(.vf-site) {
   border: 1px solid var(--rule);
 }
 .vf-site section,
-.film-loading {
+.workshop {
   scroll-margin-top: 20px;
 }
 .section-line {
@@ -387,7 +387,7 @@ html:has(.vf-site) {
   font-weight: 490;
   letter-spacing: -0.071em;
 }
-.walkthrough {
+.tour-content {
   padding-bottom: clamp(80px, 10vw, 165px);
 }
 .tour-layout {
@@ -428,10 +428,22 @@ html:has(.vf-site) {
   opacity: 1;
 }
 .stop-content {
-  display: block;
-  overflow: hidden;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.3s cubic-bezier(0.22, 0.71, 0.2, 1),
+    opacity 0.2s;
 }
-.stop-content span {
+.stop-content[aria-hidden="false"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.stop-content > span {
+  overflow: hidden;
+  min-height: 0;
+}
+.stop-content span span {
   display: block;
   padding: 12px 16px 3px 0;
   color: var(--dull);
@@ -439,8 +451,9 @@ html:has(.vf-site) {
   line-height: 1.55;
   text-wrap: pretty;
 }
-.studio-shot {
-  position: relative;
+.tour-window {
+  position: absolute;
+  inset: 0;
   background: #f0efea;
   box-shadow:
     0 1px 4px #1519110b,
@@ -461,7 +474,11 @@ html:has(.vf-site) {
   inset: 0;
   display: block;
 }
-.studio-shot img {
+.tour-detail,
+.tour-skip {
+  display: none;
+}
+.tour-window img {
   width: 100%;
   height: 100%;
   display: block;
@@ -933,7 +950,7 @@ html:has(.vf-site) {
   .stop-title svg {
     display: none;
   }
-  .studio-shot {
+  .tour-window {
     border-radius: 8px;
   }
   .tour-caption {
@@ -952,7 +969,7 @@ html:has(.vf-site) {
     min-height: 4.5em;
     max-width: 420px;
   }
-  .walkthrough {
+  .tour-content {
     padding-bottom: 55px;
   }
   .vf-site .room-heading {
@@ -1039,5 +1056,179 @@ html:has(.vf-site) {
   .vf-site *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Keep the pitch, artwork and ground shadow at different depths. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 650px) {
+  .cover .pitch {
+    translate: 0 calc(var(--travel, 0) * -14svh);
+  }
+  .cover .kinetic {
+    translate: 0 calc(var(--travel, 0) * min(6vw, 74px));
+  }
+  .art::before {
+    transform: translateY(calc(var(--travel, 0) * -2svh)) scaleX(calc(1 - var(--travel, 0) * 0.32));
+  }
+  .vf-site #studio {
+    scroll-margin-top: 0;
+  }
+  .walkthrough {
+    position: relative;
+    overflow-anchor: none;
+  }
+  .walkthrough::after {
+    content: "";
+    display: block;
+    height: 210svh;
+  }
+  .tour-dock {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    display: grid;
+    align-items: center;
+  }
+  .vf-site .tour-content {
+    max-width: min(1360px, 153svh);
+    padding-bottom: 0;
+  }
+  .tour-content .section-line {
+    position: relative;
+    border: 0;
+  }
+  .tour-content .section-line::before,
+  .tour-content .section-line::after {
+    content: "";
+    height: 1px;
+    position: absolute;
+    inset: 0 0 auto;
+    background: var(--rule);
+  }
+  .tour-content .section-line::after {
+    background: var(--orange);
+    transform-origin: left;
+    transform: scaleX(var(--progress, 0));
+  }
+  .tour-skip {
+    display: inline-flex;
+    margin-left: auto;
+    gap: 7px;
+    align-items: center;
+    font: 500 13px var(--font-geist-sans);
+    color: var(--type);
+    letter-spacing: -0.015em;
+    text-transform: none;
+    padding: 9px 0;
+    margin-block: -9px;
+  }
+  .tour-skip:hover {
+    color: #b6350c;
+  }
+  .tour-content .tour-layout {
+    align-items: start;
+    padding-block: clamp(30px, 5svh, 70px) 18px;
+  }
+  .tour-notes {
+    transform: translateY(calc(var(--approach, 0) * 6svh));
+  }
+  .studio-shot {
+    transform: perspective(1600px)
+      translateY(calc(var(--approach, 0) * 14svh + var(--drift, 0) * -10px))
+      rotateX(calc(var(--approach, 0) * 15deg)) rotateY(calc(var(--drift, 0) * -2deg))
+      scale(calc(0.98 - var(--approach, 0) * 0.12));
+  }
+  .tour-caption {
+    transform: translateY(calc(var(--approach, 0) * 11svh));
+  }
+  .tour-detail {
+    display: block;
+    --x: 0;
+    --y: 0.15;
+    --w: 0.25;
+    --h: 0.237;
+    position: absolute;
+    left: calc(var(--x) * 100%);
+    top: calc(var(--y) * 100%);
+    width: calc(var(--w) * 100%);
+    height: calc(var(--h) * 100%);
+    overflow: hidden;
+    border-radius: clamp(5px, 0.65vw, 11px);
+    background: white;
+    box-shadow:
+      0 1px 3px #191b1526,
+      0 16px 30px -6px #14171429,
+      0 0 0 1px #13161012;
+    transform: translate3d(-3%, calc(var(--approach, 0) * -65% + var(--drift, 0) * 9%), 0)
+      scale(calc(1.26 + var(--drift, 0) * 0.05));
+    pointer-events: none;
+  }
+  .tour-detail img {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: calc(100% / var(--w));
+    height: calc(100% / var(--h));
+    max-width: none;
+    transform: translate(calc(var(--x) * -100%), calc(var(--y) * -100%));
+  }
+  .focus-brief {
+    --y: 0.3;
+    --h: 0.19;
+  }
+  .focus-edit {
+    --x: 0.25;
+    --y: 0.805;
+    --w: 0.75;
+    --h: 0.195;
+    transform: translateY(calc(var(--approach, 0) * -78% + var(--drift, 0) * 6%))
+      scale(calc(1.086 + var(--drift, 0) * 0.015));
+  }
+  .focus-review {
+    --y: 0.155;
+    --h: 0.548;
+  }
+  .tour-caption {
+    margin-top: clamp(20px, 3.5svh, 40px);
+  }
+  .tour-notes h2 {
+    font-size: min(5.75vw, 9.2svh, 94px);
+    margin-bottom: 4svh;
+  }
+  .tour-notes .stops button {
+    padding-block: clamp(11px, 1.7svh, 22px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 650px) and (max-width: 800px) {
+  .cover .pitch {
+    translate: 0 calc(var(--travel, 0) * -9svh);
+  }
+  .cover .kinetic {
+    translate: 0 calc(var(--travel, 0) * 24px);
+  }
+  .vf-site .tour-content {
+    max-width: min(74svh, 590px);
+  }
+  .tour-content .tour-layout {
+    padding-block: clamp(24px, 4svh, 38px) 0;
+  }
+  .tour-notes .stops button {
+    padding-block: 8px 12px;
+  }
+  .tour-content .studio-shot {
+    width: 94%;
+    margin-inline: auto;
+  }
+  .tour-detail {
+    transform: translateY(calc(var(--approach, 0) * -46% + var(--drift, 0) * 8%)) scale(1.44);
+  }
+  .tour-detail.focus-edit {
+    transform: translateY(calc(var(--approach, 0) * -36% + var(--drift, 0) * 5%)) scale(1.13);
+  }
+  .tour-caption,
+  .compact-note {
+    transform: translateY(calc(var(--approach, 0) * 12svh));
+  }
+  .tour-caption {
+    margin-top: 20px;
   }
 }

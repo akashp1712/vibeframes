@@ -112,7 +112,7 @@ export function MotionRoom({ selection }: { selection: { color: string; version:
     }
   };
   return (
-    <section className="motion-room wrap" id="films" aria-labelledby="film-title">
+    <section className="motion-room wrap" aria-labelledby="film-title">
       <div className="section-line">
         <span>02</span> Interactive films
       </div>
