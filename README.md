@@ -1,9 +1,6 @@
-# 🎬 VibeFrames
+# VibeFrames
 
-> **An AI agent that directs real videos — through conversation.**
-> You describe the video you want. A Mastra **AgentController** turns it into a
-> structured composition, calling one typed tool per scene, and **Remotion**
-> renders it — previewed live in the browser and exportable to a real MP4.
+Direct motion films in a local studio. Start from an editable study or use the Director to assemble a cut. Render a draft, inspect the frames and mix, then grade the exact movie before releasing a master.
 
 <div align="center">
 
@@ -15,6 +12,12 @@
 </div>
 
 ---
+
+## Screen your first cut
+
+Install Node 22.18+, pnpm, FFmpeg and ffprobe. Run `pnpm install` and `pnpm dev`, then open [the studio home page](http://localhost:3000). Select a shot in **Offset**, change its heading or ink, choose a frame size and open the cut. You can preview and render this study without a model key.
+
+Choose **Render for review** to screen the actual MP4. Every shot and each of direction, design, clarity, motion and sound must score at least **98/100** with no open issues. The automated checks leave the creative score blank for the playback reviewer. See [review and CLI instructions](docs/motion-review.md) for the grading rubric, evidence and release rules.
 
 ## Direct with your local subscription
 
@@ -138,11 +141,8 @@ renderer is deterministic about *how* it looks.
    filling its props. Each call appends to the project's composition JSON.
 3. **SSE streams the work** back to the studio — you watch scenes appear in the
    timeline and the live `<Player>` preview update as the agent builds.
-4. **Export** hits `/api/render`, which runs Remotion server-side
-   (`bundle → selectComposition → renderMedia`) and returns a real 1080p MP4.
-
-There's no brief/storyboard/validate ceremony and no HTML video engine — one agent,
-two tools, a typed composition, and a real renderer.
+4. **Render for review** sends the cut to `/api/render`. Remotion renders the movie and FFmpeg inspects it. Studio returns a take ID and a report.
+5. **Download master** posts the completed review to `/api/render/[take]`. The server checks the score, source and movie again before returning the approved bytes.
 
 ---
 
@@ -217,8 +217,8 @@ The journey from a user's natural language request to progressive browser render
          │ 7. bundle + renderMedia (deterministic)
          ▼
 ┌─────────────────┐
-│   Output MP4    │
-│ (public/exports)│
+│   Draft + QC    │
+│  Private take   │
 └─────────────────┘
 ```
 
@@ -300,9 +300,9 @@ echo "OPENAI_API_KEY=sk-..." > .env.local     # required for the Director
 pnpm dev                                        # http://localhost:3000
 ```
 
-- **`/`** — the marketing page (with a live Remotion sample in the hero).
+- **`/`** — switch between the Offset and Shutter studies.
 - **`/studio`** — mints a project and opens the console. Pick a template or
-  describe a video, watch it build, then **Export MP4**.
+  describe a video, watch it build, then **Render for review**.
 
 To run the Director with Claude Opus 5.5, set `VIBEFRAMES_MODEL=claude-opus-5-5`
 and `ANTHROPIC_API_KEY` in `.env.local`. OpenAI remains the default; do not
@@ -313,13 +313,9 @@ store), `VIBEFRAMES_WORKSPACE` (scratch workspace dir).
 
 ---
 
-## 🗺️ Status
+## Quality checks
 
-**v0.1** — the full loop is real and verified end-to-end: prompt → agent → typed
-composition → live preview → exported MP4.
-
-Next: richer block palette, audio/narration, in-timeline editing, and deploy
-(Remotion Lambda for at-scale rendering).
+Run `pnpm typecheck && pnpm lint && pnpm test && pnpm check:motion` to test the release rules and exercise the real video decoder on good and broken fixtures.
 
 ## 📄 License
 

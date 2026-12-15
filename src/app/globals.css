@@ -8,6 +8,8 @@
 /* ── VibeFrames Design Tokens ─────────────────────────────────── */
 
 :root {
+  --font-geist-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --font-instrument-serif: Georgia, serif;
   /* ── Palette: Grok-inspired Warm Paper ───────────────────────
      Anchor:    warm cream paper + deep warm ink + solid black CTAs
      Sprinkles: pale peach, butter, sage, lavender (used sparingly)

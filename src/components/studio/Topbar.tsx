@@ -10,8 +10,10 @@ const LABEL: Record<AgentStatus, string> = {
 };
 
 export function Topbar({
-  expert, onToggleExpert,
+  expert,
+  onToggleExpert,
   status,
+  ready,
   canExport,
   exporting,
   onExport,
@@ -19,6 +21,7 @@ export function Topbar({
   expert: boolean;
   onToggleExpert: () => void;
   status: AgentStatus;
+  ready: boolean;
   canExport: boolean;
   exporting: boolean;
   onExport: () => void;
@@ -31,14 +34,16 @@ export function Topbar({
         VibeFrames
       </div>
       <div className="studio-meta">
-        <button className="expert-toggle" aria-pressed={expert} onClick={onToggleExpert}>Expert mode</button>
+        <button className="expert-toggle" aria-pressed={expert} onClick={onToggleExpert}>
+          Expert mode
+        </button>
         <span className="studio-status-chip" data-live={live}>
           <span className="studio-pulse" />
           {LABEL[status]}
         </span>
         {canExport && (
           <button className="studio-export" onClick={onExport} disabled={exporting}>
-            {exporting ? "Rendering…" : "Export mp4 ↓"}
+            {exporting ? "Checking…" : ready ? "Review cut" : "Render for review"}
           </button>
         )}
       </div>

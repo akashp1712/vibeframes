@@ -9,6 +9,7 @@ import { DEFAULT_PALETTE } from "../src/remotion/palettes.ts";
 
 const SAMPLES = {
   ...(process.env.FOOTAGE_SAMPLE ? { Footage: { asset: process.env.FOOTAGE_SAMPLE, heading: "Imported recording" } } : {}),
+  Offset: { phase: "orbit", heading: "In motion." },
   ShutterStudy: { shot: "camera", heading: "Shutter." },
   OpticalStudy: { heading: "The third pattern.", pattern: "rings", ink: "vermilion" },
   KineticTitle: { eyebrow: "STACKTALE", words: ["Queue", "your", "LLM", "jobs"] },
@@ -35,9 +36,10 @@ const clips = names.map((block, i) => ({ id: `c${i}`, block, from: i * D, durati
 const composition = { fps: 30, width: 1080, height: 1920, clips };
 const serveUrl = await bundle({ entryPoint: path.resolve("src/remotion/index.ts") });
 const inputProps = { composition, palette: DEFAULT_PALETTE };
-const comp = await selectComposition({ serveUrl, id: "VibeFrames", inputProps });
+const browserExecutable = process.env.CHROME_PATH;
+const comp = await selectComposition({ browserExecutable, serveUrl, id: "VibeFrames", inputProps });
 for (let i = 0; i < names.length; i++) {
   const output = path.resolve(outDir, `${names[i]}.png`);
-  await renderStill({ composition: comp, serveUrl, output, inputProps, frame: i * D + 62 });
+  await renderStill({ browserExecutable, composition: comp, serveUrl, output, inputProps, frame: i * D + 62 });
   console.log("still", names[i]);
 }

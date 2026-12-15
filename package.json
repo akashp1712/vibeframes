@@ -17,7 +17,9 @@
     "clean": "rm -rf node_modules .next",
     "reset": "rm -rf node_modules .next && pnpm install",
     "clear-data": "rm -rf .data",
-    "render:film": "tsx scripts/render-film.ts"
+    "render:film": "node --import tsx scripts/render-film.ts",
+    "evaluate": "node --import tsx scripts/evaluate.ts",
+    "check:motion": "node --import tsx scripts/check-motion.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.122",

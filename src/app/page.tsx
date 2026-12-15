@@ -1,12 +1,12 @@
 import { Topbar } from "@/components/layout/topbar";
 import { Footer } from "@/components/layout/footer";
-import { Hero } from "@/components/landing/hero";
+import { MotionRoom } from "@/components/landing/MotionRoom";
 import { LocalSection } from "@/components/landing/local-section";
 
-
 export const metadata = {
-  title: "VibeFrames — Direct a film from chat",
-  description: "Screen a film, remix a cut and direct your next take locally with Claude Code or Codex.",
+  title: "VibeFrames — Motion studio",
+  description:
+    "Screen a film, remix a cut and direct your next take locally with Claude Code or Codex.",
 };
 
 export default function Home() {
@@ -14,7 +14,7 @@ export default function Home() {
     <div className="flex min-h-dvh flex-col">
       <Topbar />
       <main className="flex flex-1 flex-col items-center justify-center">
-        <Hero />
+        <MotionRoom />
         <LocalSection />
       </main>
       <Footer />

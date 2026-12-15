@@ -21,8 +21,8 @@
   --good: #65a986;           /* muted sage */
   --primary: #1f1d1a;        /* ink CTA */
 
-  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, monospace;
+  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   position: fixed;
   inset: 0;
@@ -217,6 +217,7 @@
 /* --- stage / player --- */
 .studio-stage-inner {
   flex: 1;
+  flex-direction:column; gap:18px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -226,7 +227,7 @@
 .studio-screen {
   position: relative;
   width: auto;
-  height: 100%;
+  height: auto;
   max-width: 1000px;
   max-height: 100%;
   aspect-ratio: 16 / 9;
@@ -237,22 +238,6 @@
   box-shadow:
     0 24px 60px -24px rgba(26, 25, 22, 0.28),
     0 2px 8px -2px rgba(26, 25, 22, 0.08);
-}
-.studio-screen-badge {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.75);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  pointer-events: none;
-  z-index: 5;
 }
 .studio-screen-empty {
   position: absolute;
@@ -573,3 +558,15 @@
   .studio-meta { gap: 4px; }
   .studio-status-chip { display: none; }
 }
+.studio-frame {display:grid;place-items:center;container-type:size;flex:1;min-height:0;width:100%;}
+.studio-inspect {width:100%;min-width:0;}
+.studio-index,.studio-cues {display:flex;gap:8px;}
+.studio-index {justify-content:space-between;font:11px var(--font-mono);letter-spacing:.03em;margin-bottom:10px;color:var(--ink-soft);}
+.studio-cues {overflow-x:auto;padding-bottom:4px;}
+.studio-cues button {flex:1 0 100px;min-width:0;text-align:left;padding:14px 12px;background:var(--card);border:1px solid var(--line-strong);border-radius:8px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
+.studio-cues span {color:var(--ink-soft);font:11px var(--font-mono);margin-right:8px;}
+.studio-cues button:hover {border-color:var(--ink);}
+.studio-guide {margin:22px 18px 0;line-height:1.5;}
+.studio-guide strong {font-size:19px;font-weight:500;letter-spacing:-.03em;}
+.studio-guide p {font-size:14px;color:var(--ink-soft);margin-top:5px;}
+@media(max-width:740px){.studio-guide{display:none}.studio-stage-inner{gap:10px;}.studio-cues button{padding:10px;font-size:13px;flex-basis:120px;}.studio-topbar .expert-toggle{font-size:10px;}.studio-rail>*{flex-shrink:0;}}

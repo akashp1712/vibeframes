@@ -16,13 +16,11 @@ jobs:
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
 
       - name: Install dependencies
@@ -36,3 +34,9 @@ jobs:
 
       - name: Run unit tests
         run: pnpm test
+
+      - name: Check decoded motion and broken fixtures
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          pnpm check:motion

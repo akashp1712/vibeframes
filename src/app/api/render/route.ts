@@ -1,73 +1,74 @@
+import { rename, rm } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import { getComposition } from "@/harness/composition/store";
-import { totalFrames } from "@/harness/composition/mutations";
 import { isValidProjectId } from "@/lib/project-id";
-import { PALETTES, DEFAULT_PALETTE } from "@/remotion/palettes";
+import { inspect, targetFor } from "@/quality/inspect";
+import { contextFor, createTake, storeTake } from "@/quality/takes";
 
-export const maxDuration = 120;
+export const maxDuration = 300;
+export const runtime = "nodejs";
 
-/**
- * Export the current composition to an mp4 via Remotion SSR.
- * Renderer deps are heavy + node-only, so they're imported lazily inside
- * the handler (keeps them out of the edge/client graph).
- */
 export async function POST(req: Request) {
   const { projectId, paletteId } = await req.json();
-
-  // `projectId` becomes a filename below — validate against the same tight
-  // format the rest of the app uses so it can't escape the exports dir.
-  if (typeof projectId !== "string" || !isValidProjectId(projectId)) {
-    return Response.json({ error: "Invalid projectId" }, { status: 400 });
-  }
-
+  if (typeof projectId !== "string" || !isValidProjectId(projectId))
+    return Response.json({ error: "Invalid project." }, { status: 400 });
   const composition = getComposition(projectId);
-  const palette = PALETTES.find((p) => p.id === paletteId) ?? DEFAULT_PALETTE;
-
-  if (composition.clips.length === 0) {
-    return Response.json({ error: "Nothing to render yet." }, { status: 400 });
+  const context = contextFor(projectId, paletteId);
+  try {
+    targetFor(composition);
+  } catch (error) {
+    return Response.json(
+      { error: error instanceof Error ? error.message : "Check the timeline." },
+      { status: 422 },
+    );
   }
-
-  const { bundle } = await import("@remotion/bundler");
-  const { renderMedia, selectComposition } = await import("@remotion/renderer");
-  const path = await import("path");
-
-  const serveUrl = await bundle({
-    entryPoint: path.resolve(process.cwd(), "src/remotion/index.ts"),
-    webpackOverride: (c) => c,
-  });
-
-  const inputProps = { composition, palette };
-  const browserExecutable = process.env.CHROME_PATH;
-  const comp = await selectComposition({ browserExecutable, serveUrl, id: "VibeFrames", inputProps });
-
-  const outDir = path.resolve(process.cwd(), "public/exports");
-  const file = `${projectId}-${totalFrames(composition)}.mp4`;
-  const outputLocation = path.resolve(outDir, file);
-
-  // Defence in depth: even with a validated id, ensure the resolved path
-  // never escapes the exports directory.
-  if (outputLocation !== path.join(outDir, file) || !outputLocation.startsWith(outDir + path.sep)) {
-    return Response.json({ error: "Invalid output path" }, { status: 400 });
-  }
-
-  await renderMedia({
-    browserExecutable,
-    composition: comp,
-    serveUrl,
-    codec: "h264",
-    outputLocation,
-    inputProps,
-  });
-
-  // Short-form targets: fit the frame, normalise loudness and run the platform check (ffmpeg-skill).
-  if (composition.delivery) {
-    const { runPostProduction } = await import("@/harness/postprod");
-    const post = await runPostProduction({ input: outputLocation, outDir: outDir, platform: composition.delivery.platform });
-    if (post.ok && post.finalPath) {
-      return Response.json({ url: `/exports/${path.basename(post.finalPath)}`, postProduction: "ok" });
+  const { id, dir } = await createTake();
+  try {
+    const { bundle } = await import("@remotion/bundler");
+    const { renderMedia, selectComposition } = await import("@remotion/renderer");
+    const serveUrl = await bundle({ entryPoint: resolve("src/remotion/index.ts") });
+    const inputProps = { composition, palette: context.palette };
+    const browserExecutable = process.env.CHROME_PATH;
+    const comp = await selectComposition({
+      browserExecutable,
+      serveUrl,
+      id: "VibeFrames",
+      inputProps,
+    });
+    const file = join(dir, "draft.mp4");
+    await renderMedia({
+      browserExecutable,
+      composition: comp,
+      serveUrl,
+      inputProps,
+      outputLocation: file,
+      codec: "h264",
+      imageFormat: "png",
+      crf: 15,
+      concurrency: 3,
+    });
+    if (composition.delivery) {
+      const { runPostProduction } = await import("@/harness/postprod");
+      const post = await runPostProduction({
+        input: file,
+        outDir: dir,
+        platform: composition.delivery.platform,
+      });
+      if (!post.ok || !post.finalPath) throw new Error(post.note || "Platform processing failed.");
+      await rename(post.finalPath, file);
     }
-    // Keep the raw export usable and say why post-production did not run.
-    return Response.json({ url: `/exports/${file}`, postProduction: "skipped", note: post.note });
+    const proof = await inspect(composition, file, context);
+    await storeTake(id, { projectId, paletteId: context.palette.id, proof });
+    return Response.json({ id, proof }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    await rm(dir, { recursive: true, force: true });
+    console.error("VibeFrames review render", error);
+    return Response.json(
+      {
+        error:
+          "Render or inspection failed. Check Chrome, FFmpeg, ffprobe and any platform pack on the server.",
+      },
+      { status: 500 },
+    );
   }
-
-  return Response.json({ url: `/exports/${file}` });
 }

@@ -1,0 +1,203 @@
+.screening {
+  margin: auto;
+  width: min(1120px, 96vw);
+  max-height: 92dvh;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  padding: 0;
+}
+.screening::backdrop {
+  background: rgb(12 12 10 / 58%);
+}
+.screening header,
+.screen-actions,
+.screen-shots {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.screening header {
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.screening button,
+.screen-actions a,
+.screening summary,
+.screening input {
+  cursor: pointer;
+}
+.screening button,
+.screen-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 550;
+  font-size: 13px;
+}
+.screen-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(290px, 1fr);
+}
+.screening section,
+.screening aside {
+  min-width: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.screening section {
+  background: white;
+}
+.screening video {
+  width: 100%;
+  max-height: 53dvh;
+  aspect-ratio: 16/9;
+  object-fit: contain;
+  background: #141414;
+  border-radius: 8px;
+}
+.screening aside p,
+.screening section p {
+  color: var(--ink-soft);
+  margin: 0.3em 0;
+  line-height: 1.55;
+}
+.screening aside small {
+  font: 11px monospace;
+  letter-spacing: 0.06em;
+}
+.screening h2 {
+  font:
+    500 42px/1.05 var(--font-geist-sans),
+    sans-serif;
+  letter-spacing: -0.055em;
+}
+.screening label {
+  display: grid;
+  gap: 8px;
+  font-weight: 550;
+  width: 100%;
+}
+.screening input {
+  max-width: 100%;
+  font-weight: 400;
+}
+.screening input::file-selector-button,
+.screen-shots button {
+  padding: 6px 9px;
+  margin-right: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  font-size: 12px;
+}
+.screen-shots {
+  gap: 6px;
+}
+.screening .master {
+  background: #191917;
+  color: white;
+  padding: 11px 18px;
+  border-radius: 40px;
+}
+.screening .master:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.screening button:hover:not(:disabled),
+.screening a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 740px) {
+  .screen-grid {
+    grid-template-columns: 1fr;
+  }
+  .screening section,
+  .screening aside {
+    padding: 16px;
+    gap: 12px;
+  }
+}
+.screening aside {
+  max-height: 76dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.screening details {
+  width: 100%;
+}
+.screening summary {
+  font-weight: 600;
+}
+.screening details[open] summary {
+  margin-bottom: 12px;
+}
+.screening details > button {
+  margin: 12px 0;
+}
+.screening .review-editor form,
+.review-editor fieldset {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.review-editor fieldset {
+  padding-top: 8px;
+}
+.review-editor legend {
+  border-top: 1px solid var(--line-strong);
+  padding-top: 12px;
+  width: 100%;
+}
+.review-editor .review-grade {
+  grid-template-columns: minmax(0, 1fr) 64px;
+  align-items: center;
+  font-weight: 400;
+  font-size: 13px;
+}
+.review-grade b {
+  display: block;
+  text-transform: capitalize;
+}
+.review-editor .review-attest {
+  display: flex;
+  align-items: center;
+  font-weight: 400;
+}
+.review-editor .review-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.review-editor label {
+  min-width: 0;
+}
+.review-editor input:not([type="checkbox"]),
+.review-editor textarea {
+  padding: 7px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: white;
+  cursor: text;
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+}
+.review-editor textarea {
+  min-height: 76px;
+}
+@media (max-width: 740px) {
+  .screening aside {
+    max-height: none;
+  }
+  .screening video {
+    max-height: 42dvh;
+  }
+}

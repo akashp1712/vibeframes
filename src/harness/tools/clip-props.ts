@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 export const ClipPropsSchema = z.object({
+  transition: z.enum(["cut","dissolve","push"]).optional().describe("Incoming edit. Default to a cut. Use a dissolve for a time change or push for spatial continuity. Footage always cuts."),
+  phase: z.enum(["fan", "detail", "orbit", "signature"]).optional().describe("Offset: lens and arrangement of the plates."),
   asset: z.string().regex(/^[a-f0-9]{64}\.mp4$/).optional().describe("Existing imported footage filename. Reuse the filename from get-composition."),
   muted: z.boolean().optional().describe("Mute the source audio in a Footage shot."),
   accent: z
