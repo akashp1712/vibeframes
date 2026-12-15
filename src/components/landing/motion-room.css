@@ -1,0 +1,335 @@
+.motion-room {
+  width: min(100% - 64px, 1120px);
+  margin: 0 auto 52px;
+  color: #1c1c19;
+}
+.room-heading,
+.room-play,
+.room-label,
+.room-open,
+.room-next,
+.room-heading nav,
+.room-inks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.room-heading {
+  margin: 36px 0 26px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.room-heading h1 {
+  font-weight: 470;
+  font-size: clamp(42px, 5.4vw, 76px);
+  letter-spacing: -0.065em;
+  line-height: 1;
+}
+.room-heading h1 em {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.065em;
+}
+.motion-room button {
+  cursor: pointer;
+}
+.room-heading nav {
+  border: 1px solid #dddcd6;
+  border-radius: 40px;
+  padding: 3px;
+  font-size: 13px;
+}
+.room-heading nav button {
+  padding: 7px 18px;
+  border-radius: 30px;
+}
+.room-heading nav button[aria-pressed="true"],
+.room-open {
+  color: #fff;
+  background: #1c1c19;
+}
+.room-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 278px;
+  gap: clamp(24px, 3.5vw, 54px);
+}
+.room-film {
+  min-width: 0;
+}
+.room-stage,
+.room-thumb {
+  aspect-ratio: 16/9;
+  background: #e6e6e4;
+  overflow: hidden;
+  border-radius: 10px;
+  isolation: isolate;
+}
+.room-stage canvas,
+.room-thumb canvas {
+  display: block;
+}
+.room-play {
+  padding: 15px 0;
+  font-size: 13px;
+}
+.room-play button,
+.room-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 550;
+}
+.room-play span,
+.room-label {
+  font: 11px var(--font-geist-mono);
+  color: #686762;
+}
+.room-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.room-strip button {
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+.room-thumb {
+  border-radius: 5px;
+  pointer-events: none;
+  margin-bottom: 9px;
+}
+.room-strip button[aria-pressed="true"] .room-thumb {
+  outline: 2px solid #282826;
+  outline-offset: 2px;
+}
+.room-inspector {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  border-top: 1px solid #cecdc6;
+  min-width: 0;
+}
+.room-label {
+  letter-spacing: 0.045em;
+  margin: 17px 0;
+}
+.room-inspector h2 {
+  font-size: 36px;
+  font-weight: 515;
+  line-height: 1.05;
+  letter-spacing: -0.058em;
+}
+.room-inspector p {
+  font-size: 14px;
+  line-height: 1.52;
+  color: #696863;
+  margin: 10px 0 4px;
+}
+.room-inspector label,
+.room-inspector fieldset {
+  min-width: 0;
+  display: block;
+  margin-top: 23px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.room-inspector input[type="text"],
+.room-formats {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #d9d8d3;
+  border-radius: 8px;
+  font-weight: 400;
+  font-size: 15px;
+}
+.room-formats {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  font-size: 13px;
+}
+.room-formats button {
+  flex: 1;
+  border-radius: 5px;
+  padding: 6px;
+}
+.room-formats button[aria-pressed="true"] {
+  background: #eeede9;
+  font-weight: 600;
+}
+.room-inks {
+  justify-content: start;
+  gap: 10px;
+  margin: 11px 2px 0;
+}
+.room-inks button {
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  color: white;
+  display: grid;
+  place-items: center;
+}
+.room-inks button[aria-pressed="true"] {
+  outline: 1px solid #333;
+  outline-offset: 2px;
+}
+.room-inks span,
+.room-cta span {
+  font-size: 12px;
+  color: #6c6963;
+  font-weight: 400;
+}
+.room-inks span {
+  margin-left: 6px;
+}
+.room-cta {
+  margin-top: auto;
+  padding-top: 30px;
+  text-align: center;
+}
+.room-open {
+  width: 100%;
+  font-size: 14px;
+  font-weight: 550;
+  border-radius: 8px;
+  padding: 13px 16px;
+  margin-bottom: 8px;
+}
+.room-next {
+  font-size: 13px;
+  margin-top: 32px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .room-open:hover {
+    background: #373632;
+  }
+  .room-strip button:hover .room-thumb {
+    box-shadow: 0 0 0 1px #65645f;
+  }
+}
+@media (max-width: 900px) {
+  .room-work {
+    grid-template-columns: minmax(0, 1fr) 223px;
+  }
+  .motion-room {
+    width: calc(100% - 32px);
+  }
+  .room-strip button span {
+    font-size: 11px;
+  }
+  .room-cta span {
+    font-size: 11px;
+  }
+}
+@media (max-width: 760px) {
+  .room-heading {
+    margin: 24px 0 18px;
+  }
+  .room-heading h1 {
+    font-size: clamp(36px, 7vw, 50px);
+  }
+  .room-heading nav button {
+    padding: 5px 12px;
+  }
+  .room-work {
+    grid-template-columns: 1fr;
+  }
+  .room-label {
+    margin: 12px 0;
+  }
+  .room-inspector label,
+  .room-inspector fieldset {
+    margin-top: 16px;
+  }
+  .room-strip {
+    gap: 7px;
+  }
+  .room-strip button span {
+    font-size: 10px;
+  }
+  .room-play span {
+    font-size: 10px;
+  }
+  .room-cta {
+    padding-top: 22px;
+  }
+  .room-inspector input[type="text"] {
+    font-size: 16px;
+  }
+  .room-inspector h2 {
+    font-size: 30px;
+  }
+  .room-inks button {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.room-stage {
+  position: relative;
+}
+.room-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.room-poster {
+  position: absolute;
+  inset: 0;
+  text-align: left;
+  border-radius: inherit;
+}
+.room-poster:focus-visible {
+  outline-offset: -4px;
+}
+.room-poster span {
+  position: absolute;
+  left: 5.5%;
+  top: 64%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 17px;
+  border-radius: 30px;
+  background: #1b1b19;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 520;
+  box-shadow: 0 2px 4px #15141112;
+}
+.room-poster:hover span {
+  background: #343430;
+}
+.room-poster time {
+  font: 12px var(--font-geist-mono);
+  color: #d0d0ca;
+  border-left: 1px solid #555550;
+  padding-left: 10px;
+}
+.room-warning {
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.room-warning a {
+  text-decoration: underline;
+}
+@media (max-width: 900px) {
+  .room-poster span {
+    font-size: 12px;
+    gap: 6px;
+    padding: 7px 12px;
+  }
+  .room-poster time {
+    font-size: 10px;
+    padding-left: 7px;
+  }
+  .room-poster svg {
+    width: 11px;
+  }
+}

@@ -1,15 +1,12 @@
 import { useState, useCallback } from "react";
+import type { Proof } from "@/quality/policy";
 
-/** Kick off a server-side Remotion render and hand back the mp4 url. */
+export type ReviewTake = { id: string; proof: Proof };
 export function useExport(projectId: string) {
   const [exporting, setExporting] = useState(false);
-  const [url, setUrl] = useState<string | null>(null);
-
   const run = useCallback(
-    async (paletteId?: string) => {
-      if (exporting) return;
+    async (paletteId: string): Promise<ReviewTake> => {
       setExporting(true);
-      setUrl(null);
       try {
         const res = await fetch("/api/render", {
           method: "POST",
@@ -17,15 +14,12 @@ export function useExport(projectId: string) {
           body: JSON.stringify({ projectId, paletteId }),
         });
         if (!res.ok) throw new Error((await res.json()).error || "Render failed");
-        const { url } = await res.json();
-        setUrl(url);
-        return url as string;
+        return res.json();
       } finally {
         setExporting(false);
       }
     },
-    [projectId, exporting],
+    [projectId],
   );
-
-  return { run, exporting, url };
+  return { run, exporting };
 }

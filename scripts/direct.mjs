@@ -61,7 +61,7 @@ try {
     JSON.stringify({ note, direction: kit.direction, references }, null, 2),
   );
   const path = relative(root, take);
-  const prompt = `Use the repository's direct-film skill. Your private working take is ${path}/cut.json. Read ${path}/brief.json and inspect its local image references. If the brief has an edit note, apply it to the working take. Otherwise ask what the director wants to change. Validate the result with node scripts/vibe.mjs validate, then run node scripts/vibe.mjs studio ${path}/cut.json ${path}/brand.json to create a preview project with its brand kit. On request render the MP4 into the take directory. Preserve the source project.`;
+  const prompt = `Use the repository's direct-film skill. Your private working take is ${path}/cut.json. Read ${path}/brief.json and inspect its local image references. If the brief has an edit note, apply it to the working take. Otherwise ask what the director wants to change. Validate the result with node scripts/vibe.mjs validate, then run node scripts/vibe.mjs studio ${path}/cut.json ${path}/brand.json to create a preview project with its brand kit. On request render the MP4 into the take directory. Preserve the source project. Read docs/motion-review.md. After rendering, run pnpm evaluate on the working cut and draft. Fix blockers, preserve successful shots and repeat. Leave creative grading to a playback reviewer.`;
   console.log(`Take ready in ${path}. Opening ${provider} in the repository.\n`);
   const child = spawnSync(provider, [prompt], { cwd: root, stdio: "inherit" });
   if (child.error) throw child.error;

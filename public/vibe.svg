@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+ <linearGradient id="paper" x2=".46" y2="1"><stop stop-color="#fffefa"/><stop offset="1" stop-color="#d8d7d2"/></linearGradient>
+ <linearGradient id="ink" x2=".4" y2="1"><stop stop-color="#ff6531"/><stop offset=".6" stop-color="#ff3d09"/><stop offset="1" stop-color="#bb2d04"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect x="107" y="131" width="810" height="808" rx="189" filter="url(#blur)" fill-opacity=".26"/>
+<rect x="103" y="103" width="818" height="818" rx="186" fill="url(#paper)" stroke="#fff" stroke-width="5"/>
+<path d="M178 304h154l165 431H342zM387 304h151l60 155-75 203z" fill="#1c1c1c"/>
+<path d="M589 304h255L639 735h-88l116-263z" fill="url(#ink)"/>
+<path d="M621 326h181L672 578l23-104z" fill="#ffab72" opacity=".24"/>
+</svg>

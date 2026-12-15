@@ -65,4 +65,4 @@ const target = range ? path.join(work, `${spec.name}.part-${range[0]}-${range[1]
 await renderMedia({ composition: comp, serveUrl, codec: "h264", outputLocation: target, inputProps, scale: Number(process.env.SCALE ?? 1), ...(range ? { frameRange: range } : {}) });
 if (range) { console.log("part", target); process.exit(0); }
 const post = await runPostProduction({ input: raw, outDir: work, platform: composition.delivery.platform });
-console.log(post.ok ? `final ${post.finalPath}` : `post-production skipped: ${post.note}`);
+console.log(post.ok ? `Review draft ${post.finalPath}` : `post-production skipped: ${post.note}`);

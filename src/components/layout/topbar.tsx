@@ -10,14 +10,15 @@ export function Topbar() {
           <Film className="size-5 text-primary" />
           <span className="text-lg font-semibold tracking-tight">VibeFrames</span>
         </Link>
-        <div className="flex items-center gap-3">
-          <Link href="/workflows" className="text-sm hover:underline">Workflows</Link>
+        <div className="flex items-center gap-1 sm:gap-3">
+          <Link href="/workflows" className="hidden min-[440px]:block text-sm hover:underline">Workflows</Link>
           <Button
             variant="ghost"
             size="sm"
             nativeButton={false}
             render={
               <a
+                aria-label="GitHub"
                 href="https://github.com/akashp1712/vibeframes"
                 target="_blank"
                 rel="noopener noreferrer"

@@ -24,15 +24,15 @@ function OpenTake() {
   );
 }
 
-export function Hero() {
+export function Hero({embedded=false}:{embedded?:boolean}) {
   const [playing, setPlaying] = useState(false);
   const [chapter, setChapter] = useState<number | null>(null);
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState("Shutter.");
   const cut = reviseClip(film, "shutter-camera", { heading: title.trim() || "Shutter." });
   return (
-    <section className="mx-auto w-full max-w-6xl px-5 pb-14 pt-10 sm:px-8 sm:pt-14">
-      <div className="mb-8 grid items-end gap-4 md:grid-cols-[3fr_2fr]">
+    <section className={embedded?"w-full":"mx-auto w-full max-w-6xl px-5 pb-14 pt-10 sm:px-8 sm:pt-14"}>
+      {!embedded&&<div className="mb-8 grid items-end gap-4 md:grid-cols-[3fr_2fr]">
         <h1 className="text-balance font-serif text-6xl leading-[.91] tracking-[-.06em] text-stone-950 sm:text-8xl">
           A film studio
           <br />
@@ -50,7 +50,7 @@ export function Hero() {
             Start locally ↓
           </a>
         </div>
-      </div>
+      </div>}
       <div className="relative aspect-video overflow-hidden rounded-lg bg-stone-950 text-white">
         {playing || editing || chapter !== null ? (
           <Player

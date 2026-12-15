@@ -7,9 +7,11 @@ import { PALETTES, type Palette } from "@/remotion/palettes";
  */
 export function PalettePicker({
   value,
+  originalInk,
   onChange,
 }: {
   value: Palette;
+  originalInk?: string;
   onChange: (p: Palette) => void;
 }) {
   return (
@@ -19,10 +21,10 @@ export function PalettePicker({
           key={p.id}
           className="studio-swatch"
           data-active={p.id === value.id}
-          title={p.label}
-          aria-label={p.label}
+          title={originalInk && p.id === "ember" ? "Original ink" : p.label}
+          aria-label={originalInk && p.id === "ember" ? "Original ink" : p.label}
           onClick={() => onChange(p)}
-          style={{ background: p.accent }}
+          style={{ background: originalInk && p.id === "ember" ? originalInk : p.accent }}
         />
       ))}
     </div>

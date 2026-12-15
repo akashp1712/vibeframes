@@ -67,7 +67,7 @@ export async function POST(req: Request) {
       headers: {
         "Content-Type": "video/mp4",
         "Cache-Control": "no-store",
-        "Content-Disposition": 'attachment; filename="workflow-film.mp4"',
+        "Content-Disposition": 'attachment; filename="workflow-film-draft.mp4"',
       },
     });
   } catch {

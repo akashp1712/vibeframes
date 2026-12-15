@@ -283,8 +283,8 @@ export function FilmStudio() {
                 : "The render server could not finish. Please retry or use the project CLI renderer.",
             );
           }
-          downloadFile(await response.blob(), "workflow-film.mp4");
-          setMessage("Your MP4 is ready. Download started.");
+          downloadFile(await response.blob(), "workflow-film-draft.mp4");
+          setMessage("Draft saved. Run pnpm evaluate with your reviewed project and draft before release.");
           return;
         }
         setMessage("This browser exports WebM. For MP4, use the project CLI renderer.");
@@ -300,9 +300,9 @@ export function FilmStudio() {
       });
       downloadFile(
         await result.getBlob(),
-        `${film.brief.product.replace(/[^a-z0-9]/gi, "-")}-workflow-${film.frame}.${container}`,
+        `${film.brief.product.replace(/[^a-z0-9]/gi, "-")}-workflow-${film.frame}-draft.${container}`,
       );
-      setMessage(`Your ${container.toUpperCase()} is ready. Download started.`);
+      setMessage(`${container.toUpperCase()} draft saved. Run pnpm evaluate with the reviewed project and draft before release.`);
     } catch (e) {
       setMessage(
         controller.signal.aborted
@@ -345,7 +345,7 @@ export function FilmStudio() {
             disabled={progress !== null || busy}
           >
             <Download size={15} />{" "}
-            {progress === null ? "Export film" : progress < 0 ? "Rendering…" : `${progress}%`}
+            {progress === null ? "Render draft" : progress < 0 ? "Rendering…" : `${progress}%`}
           </button>
         </div>
       </header>

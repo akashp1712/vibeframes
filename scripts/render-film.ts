@@ -6,7 +6,7 @@ import { FilmSchema, DEMO_FILM } from "../src/features/films/schema";
 
 async function main() {
   const source = process.argv[2];
-  const output = resolve(process.argv[3] || "out/workflow-film.mp4");
+  const output = resolve(process.argv[3] || "out/workflow-film-draft.mp4");
   const film = FilmSchema.parse(
     source ? JSON.parse(await readFile(resolve(source), "utf8")) : DEMO_FILM,
   );
@@ -36,7 +36,7 @@ async function main() {
     outputLocation: output,
     concurrency: 2,
   });
-  console.log(`Rendered ${output}`);
+  console.log(`Review draft ${output} · Use pnpm evaluate with your reviewed film project before release.`);
 }
 main().catch((error) => {
   console.error(error instanceof Error ? error.message : "Render failed");

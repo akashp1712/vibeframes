@@ -1,0 +1,51 @@
+{
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "narration": {
+    "audio": "score/offset.mp3",
+    "captions": []
+  },
+  "clips": [
+    {
+      "id": "offset-fan",
+      "block": "Offset",
+      "from": 0,
+      "durationInFrames": 90,
+      "props": {
+        "phase": "fan",
+        "heading": "One frame."
+      }
+    },
+    {
+      "id": "offset-detail",
+      "block": "Offset",
+      "from": 90,
+      "durationInFrames": 90,
+      "props": {
+        "phase": "detail",
+        "heading": "Offset."
+      }
+    },
+    {
+      "id": "offset-orbit",
+      "block": "Offset",
+      "from": 180,
+      "durationInFrames": 90,
+      "props": {
+        "phase": "orbit",
+        "heading": "In motion."
+      }
+    },
+    {
+      "id": "offset-signature",
+      "block": "Offset",
+      "from": 270,
+      "durationInFrames": 90,
+      "props": {
+        "phase": "signature",
+        "heading": "VibeFrames"
+      }
+    }
+  ]
+}
